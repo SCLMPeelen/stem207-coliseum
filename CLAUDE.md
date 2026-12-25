@@ -1,6 +1,6 @@
 # STEM 207: working notes for Claude
 
-STEM learning site for grades 2–12, branded **STEM 207** (Maine theme), co-branded with STEM Coliseum. Mission, exact wording: **"Keep the humanity in technology."**
+STEM learning site for grades 2–12 (the header and sign-in page say K–12 at Luke's request; there are no K–1 activities yet), branded **STEM 207** (Maine theme), co-branded with STEM Coliseum. Mission, exact wording: **"Keep the humanity in technology."**
 **This is STEM Coliseum's copy** (`SCLMPeelen/stem207-coliseum`), not live yet. The original is https://mattjones1.github.io/stem_207/ by Matt Jones; never push there or use its database. Publishing is off until `docs/coliseum.md` is done.
 
 ## Rules that always apply

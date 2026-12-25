@@ -48,6 +48,7 @@
           <ul class="bullets">
             <li><span><strong>Workshop classes</strong> delete themselves on the date set when they start, with all the students' work.</span></li>
             <li><span><strong>Other classes</strong> are deleted after 12 months with no activity, or sooner if the teacher deletes them.</span></li>
+            <li><span>If the internet drops, a student's unsent answers wait on that device. They're removed once they're saved.</span></li>
             <li><span>To slow down people guessing codes, we keep a scrambled record of the connection that sent a wrong class code, for up to one day.</span></li>
             <li><span>Backups can hold deleted information for a short time after that.</span></li>
           </ul></section>
@@ -143,6 +144,9 @@
   /* ───────── Report for grants: totals only, never a name or a code ───────── */
   const LEVEL = { figuring: 1, "got-it": 2, teach: 3 };
   const FEW = 5;   // below this many students, an average could point to one child, so it isn't shown
+  /* The activity an event starts. Start on Home opens a lab directly, so opening a lab counts as starting its activity. */
+  const started = (e) => (e.type === "mission_opened" ? e.data.activityId : e.type === "lab_opened" ? labActivity(e.data.labId) : null);
+  const labActivity = (id) => (STEM.activities.find((a) => a.launch && a.launch.labId === id) || {}).id || null;
   function reportRows(classes) {
     const head = ["Class", "Type", "Activity", "Students enrolled", "Students who took part", "Student visits (days)", "Activities started", "Activities sent", "Activities passed", "Lab levels finished",
       "Students with before and after confidence", "Average confidence before (1-3)", "Average confidence after (1-3)", "Students whose confidence went up"];
@@ -165,15 +169,15 @@
         const avg = (k) => (st.reduce((t, s) => t + s[k], 0) / n).toFixed(2);
         const conf = !n ? [0, "", "", ""] : n < FEW ? [`fewer than ${FEW}`, "too few to show", "too few to show", "too few to show"] : [n, avg("b"), avg("a"), st.filter((s) => s.a > s.b).length];
         return [label, type, name, students.length, uniq(mine, (e) => e.studentId), uniq(mine, (e) => `${e.studentId}|${new Date(e.at).toDateString()}`),
-          uniq(mine.filter((e) => e.type === "mission_opened"), (e) => `${e.studentId}|${e.data.activityId}`), uniq(mine.filter((e) => e.type === "mission_completed"), (e) => `${e.studentId}|${e.data.activityId}`),
+          uniq(mine.filter(started), (e) => `${e.studentId}|${started(e)}`), uniq(mine.filter((e) => e.type === "mission_completed"), (e) => `${e.studentId}|${e.data.activityId}`),
           uniq(passes, (e) => `${e.studentId}|${e.data.activityId}`), uniq(levels, (e) => `${e.studentId}|${e.data.labId}|${e.data.level}`), ...conf];
       };
       const passes = all.filter((e) => e.type === "teacher_confirmed" && e.by), levels = ev.filter((e) => e.type === "lab_level_completed");
       rows.push(line("All activities", ev, passes, levels));
-      const acts = [...new Set(ev.concat(passes).map((e) => e.data && e.data.activityId).filter((id) => SE.activityById[id]))];
+      const acts = [...new Set(ev.concat(passes).map((e) => e.data && (e.data.activityId || started(e))).filter((id) => SE.activityById[id]))];
       acts.map((id) => SE.activityById[id]).sort((a, b) => a.title.localeCompare(b.title)).forEach((a) => {
         const lab = a.launch && a.launch.labId;
-        rows.push(line(a.title, ev.filter((e) => e.data && e.data.activityId === a.id), passes.filter((e) => e.data.activityId === a.id), lab ? levels.filter((e) => e.data.labId === lab) : []));
+        rows.push(line(a.title, ev.filter((e) => e.data && (e.data.activityId === a.id || started(e) === a.id)), passes.filter((e) => e.data.activityId === a.id), lab ? levels.filter((e) => e.data.labId === lab) : []));
       });
     });
     return rows;

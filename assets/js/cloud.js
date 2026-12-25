@@ -18,21 +18,28 @@
   const readAuth = () => { try { const r = localStorage.getItem(AUTH_KEY); if (r) return JSON.parse(r); } catch (e) { /* ignore */ } return memAuth; };
   const writeAuth = (a) => { memAuth = a; try { if (a) localStorage.setItem(AUTH_KEY, JSON.stringify(a)); else localStorage.removeItem(AUTH_KEY); } catch (e) { /* ignore */ } };
 
+  /* Text that Postgres refuses would lose the whole answer: half an emoji (left when a long answer is cut) and the
+     invisible NUL character. Both are cleaned out here, for every request. */
+  const LONE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]|\u0000/g;
+  const toJson = (body) => JSON.stringify(body, (k, v) => (typeof v === "string" ? v.replace(LONE, "") : v));
+  const TIMEOUT = 25000;   // a stuck connection counts as offline, so it's tried again
+
   async function http(method, path, { body, token, prefer } = {}) {
     // The project key always goes in the apikey header. Authorization carries a signed-in
     // educator's token only; without it, Supabase treats the request as the anon role.
     const headers = { apikey: key, "Content-Type": "application/json" };
     if (token) headers.Authorization = `Bearer ${token}`;
     if (prefer) headers.Prefer = prefer;
-    let res;
+    let res, text;
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), TIMEOUT);
     try {
-      res = await fetch(base + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+      res = await fetch(base + path, { method, headers, body: body === undefined ? undefined : toJson(body), signal: stop.signal });
+      text = await res.text();
     } catch (e) {
       const err = new Error("You're offline or the server can't be reached.");
       err.offline = true;
       throw err;
-    }
-    const text = await res.text();
+    } finally { clearTimeout(timer); }
     let json = null;
     try { json = text ? JSON.parse(text) : null; } catch (e) { /* not JSON */ }
     if (!res.ok) {
@@ -59,7 +66,8 @@
     if (!refreshing) {
       refreshing = http("POST", "/auth/v1/token?grant_type=refresh_token", { body: { refresh_token: a.refresh_token } })
         .then((s) => saveSession(s).access_token)
-        .catch((e) => { if (!e.offline) writeAuth(null); throw e; })
+        // Only a refused sign-in signs the teacher out; a busy or broken server is tried again later.
+        .catch((e) => { if ([400, 401, 403].includes(e.status)) writeAuth(null); throw e; })
         .finally(() => { refreshing = null; });
     }
     return refreshing;

@@ -29,7 +29,7 @@
     let s = null;
     try { s = student ? window.localStorage : window.sessionStorage; } catch (e) { s = null; }
     return {
-      load() { try { return JSON.parse((s && s.getItem(key)) || "{}") || {}; } catch (e) { return {}; } },
+      load() { try { const v = JSON.parse((s && s.getItem(key)) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } },
       save(v) { try { if (s) s.setItem(key, JSON.stringify(v)); } catch (e) { /* storage full or off */ } }
     };
   }

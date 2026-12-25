@@ -74,7 +74,8 @@ for f in "${files[@]}"; do
   name=$(basename "$f")
   args=()
   if [[ "$CLOUD_TESTS" == *" $name "* ]]; then args=("$LOCAL"); [ "$cloud" = 1 ] && args+=("$CLOUD") || args+=(skip); fi
-  if [ "$name" = test_coliseum.py ]; then
+  [ "$name" = test_break.py ] && args=("$LOCAL")
+  if [ "$name" = test_coliseum.py ] || [ "$name" = test_break_cloud.py ]; then
     args=("$LOCAL" skip)
     if [ "$cloud" = 1 ]; then
       up "$STRICT" || { PORT=8788 node tests/backend/mock-supabase.js >/tmp/stem207-strict.log 2>&1 & started+=($!); }

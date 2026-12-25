@@ -34,7 +34,7 @@
   SE.views.signin = function () {
     app().innerHTML = shell(`
       <div class="auth__brand">
-        <h1 tabindex="-1" class="auth__name"><span class="auth__logo">${SE.brandLogo(64)}</span>Maine's STEM explorer for grades 2–12</h1>
+        <h1 tabindex="-1" class="auth__name"><span class="auth__logo">${SE.brandLogo(64)}</span>Maine's STEM explorer for grades K–12</h1>
         <p>From the coast to the County, big ideas start with curious minds. Who's exploring today?</p>
       </div>
       <div class="doors">
@@ -78,7 +78,7 @@
       <form id="code-form" class="form" novalidate>
         <div class="form__field">
           <label for="class-code">Class code</label>
-          <input id="class-code" class="input input--code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" aria-describedby="code-err">
+          <input id="class-code" data-first-focus class="input input--code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" aria-describedby="code-err">
           <p class="form__error" id="code-err" role="alert"></p>
         </div>
         <button class="btn btn--launch btn--big" type="submit">Next ${icon("arrowRight")}</button>
@@ -193,7 +193,7 @@
         </div>
         <button class="btn btn--primary btn--big" type="submit">Sign in</button>
       </form>
-      ${TEST ? `<div class="demo-hint">${icon("flag")}<p><strong>Test teacher:</strong> an almost empty account with one class. <button type="button" class="linkish" id="fill-test">Fill in the test teacher</button></p></div>` : ""}
+      ${TEST ? `<div class="demo-hint">${icon("flag")}<p><strong>Test teacher:</strong> an almost empty account with one class: <code>${TEST.email}</code> and password <code>${TEST.password}</code>. <button type="button" class="linkish" id="fill-test">Fill in the test teacher</button></p></div>` : ""}
       ${CLOUD ? "" : `<div class="demo-hint">${icon("flag")}<p><strong>Trying the prototype?</strong> Sign in to the sample class with <code>${demo.email}</code> and password <code>${demo.password}</code>. <button type="button" class="linkish" id="fill-demo">Fill it in for me</button></p></div>`}
       ${CLOUD ? `<p class="auth__alt"><a href="#/forgot">Forgot your password?</a></p>` : ""}
       <p class="auth__alt">New here? <a href="#/signup">Create an educator account</a></p>

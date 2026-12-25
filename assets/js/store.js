@@ -21,6 +21,73 @@
   const SESSION_KEY = "stem-explorers:session";
   const CLOUD = !!(SE.cloud && SE.cloud.enabled);
 
+  /* ───────── Records are checked before any page uses them ─────────
+     A student's device can send anything, and saved data can get damaged. One bad record must never stop a
+     teacher's dashboard from opening, so each event is put in the shape the pages expect, or left out. */
+  const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+  const ID = /^[\w-]{1,80}$/;
+  const EARLIEST = Date.UTC(2020, 0, 1);
+  const time = (v) => { const n = Number(v); return v != null && n >= EARLIEST && n < Date.now() + 366 * SE.DAY ? n : null; };
+  const word = (v) => (typeof v === "string" ? v : typeof v === "number" && isFinite(v) ? String(v) : "");
+  const words = (v) => (Array.isArray(v) ? v.map(word) : []);
+  const rows = (v) => (Array.isArray(v) ? v.filter(isObj).map((r) => Object.fromEntries(Object.entries(r).map(([k, x]) => [k, typeof x === "boolean" ? x : word(x)]))) : []);
+  const LISTS = {   // the few saves that hold more than words, numbers, and yes/no
+    moxie_design: { criteria: words, tests: words, inputs: words, outputs: words, parts: rows }, moxie_plan: { lines: words },
+    moxie_code: { blanks: words }, moxie_reflect: { answers: words, ratings: (v) => (isObj(v) ? Object.fromEntries(Object.entries(v).filter(([, n]) => typeof n === "number" && isFinite(n))) : {}) },
+    moxie_subsystem: { rows }, moxie_checklist: { items: (v) => (Array.isArray(v) ? v.map(Boolean) : []) },
+    profile_custom: { look: (v) => (isObj(v) ? v : {}), boat: (v) => (isObj(v) ? v : {}) }
+  };
+  const NUMBERS = new Set(["level", "session", "criterion", "stepsDone", "stepsTotal"]);   // other fields may be numbers or words
+  function cleanEvent(e) {
+    if (!isObj(e) || !ID.test(word(e.id)) || !ID.test(word(e.studentId)) || typeof e.type !== "string") return null;
+    const at = time(e.at), lab = e.type.startsWith("lab_"), raw = isObj(e.data) ? e.data : {}, lists = LISTS[e.type] || {}, data = {};
+    if (at === null) return null;
+    for (const [k, v] of Object.entries(raw)) {
+      if (k === "__proto__") continue;
+      if (lists[k]) data[k] = lists[k](v);
+      else if (NUMBERS.has(k) && e.type !== "confidence_check") {   // its "level" is a word, like "got-it"
+        if (typeof v === "number" && isFinite(v)) data[k] = v; }
+      else if (typeof v === "boolean" || (typeof v === "number" && isFinite(v))) data[k] = v;
+      else if (typeof v === "string") data[k] = v;
+      else if (lab && v && typeof v === "object") data[k] = v;   // a lab's own result (labs read it with care)
+      else data[k] = "";
+    }
+    ["activityId", "labId", "completionId"].forEach((k) => { if (k in data && !ID.test(word(data[k]))) data[k] = ""; else if (k in data) data[k] = word(data[k]); });
+    ["reflection", "evidence", "extensionNote", "explain", "note", "text", "confidence"].forEach((k) => { if (k in data && !lists[k] && typeof data[k] !== "string") data[k] = word(data[k]); });
+    Object.keys(lists).forEach((k) => { if (!(k in data)) data[k] = lists[k](undefined); });
+    if (lab && (!data.labId || !Number.isInteger(data.level) || data.level < 0 || data.level > 500)) return null;
+    if ("result" in data && lab && !isObj(data.result)) data.result = {};
+    return { ...e, at, data };
+  }
+  const cleanEvents = (list) => (Array.isArray(list) ? list : []).map(cleanEvent).filter(Boolean);
+  const cleanReflect = (r) => (isObj(r) ? Object.fromEntries(Object.entries(r).map(([k, v]) => [k, word(v)])) : {});
+  const cleanWebsite = (w) => ({ ...w, title: word(w.title), html: word(w.html), css: word(w.css), reflect: cleanReflect(w.reflect), teacherNote: word(w.teacherNote) });
+
+  /* This browser's saved data, put back in shape: damaged records are dropped and missing lists come back empty. */
+  function repair(d) {
+    if (!isObj(d) || d.version !== 7) return null;
+    const list = (k, good) => { if (d[k] !== undefined || ["educators", "classes", "students", "events"].includes(k)) d[k] = (Array.isArray(d[k]) ? d[k] : []).filter((x) => isObj(x) && good(x)); };
+    const id = (x) => typeof x.id === "string" && !!x.id;
+    list("educators", (x) => id(x) && typeof x.name === "string" && typeof x.email === "string");
+    list("classes", (x) => id(x) && typeof x.name === "string" && typeof x.code === "string");
+    const classes = new Set(d.classes.map((c) => c.id));
+    list("students", (x) => id(x) && typeof x.displayName === "string" && classes.has(x.classId) && Array.isArray(x.picCode));
+    const students = new Set(d.students.map((s) => s.id));
+    d.events = cleanEvents(d.events);
+    list("assignments", (x) => id(x) && typeof x.activityId === "string");
+    list("messages", (x) => id(x) && typeof x.body === "string");
+    list("teams", (x) => id(x) && Array.isArray(x.studentIds));
+    list("pathways", (x) => id(x) && typeof x.title === "string" && Array.isArray(x.steps));
+    list("pathwayVersions", (x) => typeof x.pathwayId === "string" && isObj(x.snapshot) && Array.isArray(x.snapshot.steps));
+    list("pathwayAssignments", (x) => id(x) && typeof x.pathwayId === "string");
+    list("websites", (x) => students.has(x.studentId));
+    if (d.websites) d.websites = d.websites.map(cleanWebsite);
+    list("kudos", (x) => typeof x.websiteId === "string");
+    if (d.pathways) { d.pathwayVersions = d.pathwayVersions || []; d.pathwayAssignments = d.pathwayAssignments || []; }
+    if (d.websites) d.kudos = d.kudos || [];
+    return d;
+  }
+
   /* ───────── Persistence ───────── */
   let memoryDb = null;      // used when localStorage is blocked
   let memorySession = null;
@@ -39,7 +106,7 @@
   function readSession() {
     try {
       const raw = localStorage.getItem(SESSION_KEY);
-      if (raw) return JSON.parse(raw);
+      if (raw) { const s = JSON.parse(raw); if (isObj(s) && typeof s.id === "string") return s; localStorage.removeItem(SESSION_KEY); return null; }
     } catch (e) { /* ignore */ }
     return memorySession;
   }
@@ -357,8 +424,8 @@
 
   function init() {
     dropUnknownSession();
-    db = readDb();
-    if (!db || db.version !== 7) {
+    db = repair(readDb());
+    if (!db) {
       db = { version: 7, educators: [], classes: [], students: [], events: [], assignments: [], messages: [] };
       installDemo();
       save();
@@ -402,7 +469,7 @@
     educator: (r) => ({ id: r.id, name: r.name, email: r.email, createdAt: ms(r.created_at) }),
     cls: (r) => ({ id: r.id, name: r.name, code: r.code, educatorId: r.educator_id, isDemo: r.is_demo, createdAt: ms(r.created_at), archivedAt: r.archived_at ? ms(r.archived_at) : null, expiresAt: r.expires_at ? ms(r.expires_at) : null }),
     student: (r) => ({ id: r.id, classId: r.class_id, displayName: r.display_name, gradeBand: r.grade_band, picCode: r.pic_code, isDemo: r.is_demo, createdAt: ms(r.created_at) }),
-    event: (r) => ({ id: r.id, studentId: r.student_id, classId: r.class_id, type: r.type, at: Number(r.at), data: r.data || {}, by: r.by || undefined, isDemo: r.is_demo }),
+    event: (r) => cleanEvent({ id: r.id, studentId: r.student_id, classId: r.class_id, type: r.type, at: Number(r.at), data: r.data || {}, by: r.by || undefined, isDemo: r.is_demo }),
     assignment: (r) => ({ id: r.id, classId: r.class_id, activityId: r.activity_id, assignedAt: ms(r.assigned_at), dueDate: r.due_date || null, note: r.note || null, isDemo: r.is_demo }),
     message: (r) => ({ id: r.id, classId: r.class_id, body: r.body, createdAt: ms(r.created_at), isDemo: r.is_demo }),
     team: (r) => ({ id: r.id, classId: r.class_id, studentIds: r.student_ids || [], createdAt: ms(r.created_at), isDemo: r.is_demo }),
@@ -410,7 +477,7 @@
       audience: r.audience || {}, status: r.status, version: r.version, steps: r.steps || [], basedOn: r.based_on || null, isDemo: r.is_demo, createdAt: ms(r.created_at), updatedAt: ms(r.updated_at) }),
     pathwayVersion: (r) => ({ pathwayId: r.pathway_id, version: r.version, snapshot: r.snapshot, publishedAt: ms(r.published_at) }),
     pathwayAssignment: (r) => ({ id: r.id, classId: r.class_id, pathwayId: r.pathway_id, version: r.version, assignedAt: ms(r.assigned_at), dueDate: r.due_date || null, note: r.note || null, isDemo: r.is_demo }),
-    website: (r) => ({ studentId: r.student_id, classId: r.class_id, title: r.title, html: r.html, css: r.css, status: r.status, reflect: r.reflect || {}, gallery: r.gallery,
+    website: (r) => cleanWebsite({ studentId: r.student_id, classId: r.class_id, title: r.title, html: r.html, css: r.css, status: r.status, reflect: r.reflect || {}, gallery: r.gallery,
       galleryTitle: r.gallery_title, galleryHtml: r.gallery_html, galleryCss: r.gallery_css, teacherNote: r.teacher_note || "", updatedAt: ms(r.updated_at), handedInAt: r.handed_in_at ? ms(r.handed_in_at) : null, isDemo: r.is_demo }),
     kudos: (r) => ({ websiteId: r.website_id, studentId: r.student_id, kind: r.kind, at: ms(r.at) })
   };
@@ -442,9 +509,9 @@
     const missing13 = (e) => { if (e.offline) throw e; websitesMissing = true; console.warn("STEM 207: student_websites missing (run supabase/update-13-student-websites.sql)", e); return []; };
     const [eds, classes, students, events, assignments, messages, teams, pathways, pathwayVersions, pathwayAssignments, websites, kudos] = await Promise.all([
       SE.cloud.selectAll("educators", `id=eq.${user.id}`),
-      SE.cloud.selectAll("classes", "order=created_at.asc"),
-      SE.cloud.selectAll("students", "order=created_at.asc"),
-      SE.cloud.selectAll("events", "order=at.asc"),
+      SE.cloud.selectAll("classes", "order=created_at.asc,id.asc"),
+      SE.cloud.selectAll("students", "order=created_at.asc,id.asc"),
+      SE.cloud.selectAll("events", "order=at.asc,id.asc"),
       // Older databases may not have the assignments table yet (run supabase/schema.sql again to add it).
       SE.cloud.selectAll("assignments", "order=assigned_at.asc").catch((e) => { if (e.offline) throw e; console.warn("STEM 207: assignments table missing", e); return []; }),
       // Class messages arrive with supabase/update-3-class-messages.sql; until then there are none.
@@ -463,7 +530,7 @@
       await SE.cloud.rest("POST", "/educators", row, "resolution=ignore-duplicates");
       eds.push(row);
     }
-    db = { version: 7, educators: eds.map(fromRow.educator), classes: classes.map(fromRow.cls), students: students.map(fromRow.student), events: events.map(fromRow.event), assignments: assignments.map(fromRow.assignment), messages: messages.map(fromRow.message), teams: teams.map(fromRow.team),
+    db = { version: 7, educators: eds.map(fromRow.educator), classes: classes.map(fromRow.cls), students: students.map(fromRow.student), events: events.map(fromRow.event).filter(Boolean), assignments: assignments.map(fromRow.assignment), messages: messages.map(fromRow.message), teams: teams.map(fromRow.team),
       pathways: pathways.map(fromRow.pathway), pathwayVersions: pathwayVersions.map(fromRow.pathwayVersion), pathwayAssignments: pathwayAssignments.map(fromRow.pathwayAssignment),
       websites: websites.map(fromRow.website), kudos: kudos.map(fromRow.kudos) };
   }
@@ -477,8 +544,8 @@
   async function loadTeam(token, studentId) {
     try {
       const r = await SE.cloud.rpc("team_events", { p_token: token });
-      teamCache = r && r.ok ? { studentId, team: r.team || null, events: (r.events || []).map((e) => ({ ...e, at: Number(e.at), data: e.data || {} })),
-        cards: (r.cards || []).map((e) => ({ ...e, at: Number(e.at), data: e.data || {} })), classTeams: r.classTeams || [] } : null;
+      teamCache = r && r.ok ? { studentId, team: r.team || null, events: cleanEvents(r.events),
+        cards: cleanEvents(r.cards), classTeams: r.classTeams || [] } : null;
     } catch (e) { teamCache = null; if (!e.offline) console.warn("STEM 207: partner work unavailable (run supabase/update-5-moxie-teams.sql)", e); }
   }
   /* Class journey totals for a student's device in cloud mode (supabase/update-4-class-journey.sql).
@@ -493,7 +560,10 @@
     db = emptyDb();
     db.classes.push({ ...state.class, educatorId: null });
     db.students.push({ ...state.student, picCode: [] });
-    db.events = (state.events || []).map((e) => ({ ...e, at: Number(e.at), data: e.data || {} }));
+    db.events = cleanEvents(state.events);
+    // Answers from this device that haven't reached the server yet still show for the student.
+    const have = new Set(db.events.map((e) => e.id));
+    readUnsent().forEach((u) => { const e = u.event && cleanEvent({ ...u.event, studentId: u.studentId, classId: state.class.id }); if (e && e.studentId === state.student.id && !have.has(e.id)) db.events.push(e); });
     db.assignments = (state.assignments || []).map((a) => ({ ...a, classId: state.class.id, assignedAt: Number(a.assignedAt) || Date.now(), note: a.note || null }));
     db.messages = (state.messages || []).map((m) => ({ ...m, classId: state.class.id, createdAt: Number(m.createdAt) || Date.now() }));
     // Assigned pathways come with their pinned snapshot (update-6); none before that update is run.
@@ -502,7 +572,37 @@
 
   /* Outbox: writes go to the server one at a time, in order, retrying when offline. */
   const outbox = [];
-  let flushing = null, failures = 0, warnedOffline = false;
+  let flushing = null, failures = 0, warnedOffline = false, warnedLeaving = false;
+  /* A student's answers are also kept on this device until the server has them, so closing a Chromebook with no
+     internet doesn't lose them. They're sent the next time the site opens here, then removed. */
+  const UNSENT = "stem207:unsent";
+  let unsentMem = [];
+  const readUnsent = () => { try { const v = JSON.parse(localStorage.getItem(UNSENT) || "[]"); return Array.isArray(v) ? v.filter((u) => isObj(u) && typeof u.token === "string" && isObj(u.event) && ID.test(word(u.event.id))) : []; } catch (e) { return unsentMem; } };
+  const writeUnsent = (v) => { unsentMem = v; try { if (v.length) localStorage.setItem(UNSENT, JSON.stringify(v)); else localStorage.removeItem(UNSENT); } catch (e) { /* kept in memory */ } };
+  const forgetUnsent = (id) => { const v = readUnsent(); if (v.length) writeUnsent(v.filter((u) => u.event.id !== id)); };
+  const eventOp = (token, event) => ({
+    who: token,
+    run: async () => {
+      const r = await SE.cloud.rpc("student_log", { p_token: token, p_event: event });
+      if (r && r.ok === false) {
+        const err = new Error(r.error || "refused");
+        err.status = r.error === "session" ? 401 : r.error === "slow" ? 429 : 400;
+        throw err;
+      }
+      forgetUnsent(event.id);
+    },
+    onError: async () => { forgetUnsent(event.id); return false; }
+  });
+  const resendUnsent = () => readUnsent().forEach((u) => { if (!outbox.some((o) => o.id === u.event.id)) send({ ...eventOp(u.token, u.event), id: u.event.id }); });
+  /* The server says this sign-in is over. Go back to sign in, so no one keeps working on something that can't save. */
+  function endSession(who) {
+    const s = readSession();
+    if (!s || (s.role === "student" ? s.token !== who : who !== undefined)) return;
+    SE.toast && SE.toast("Your sign-in expired. Please sign in again.");
+    writeSession(null);
+    if (s.role === "educator") SE.cloud.forgetAuth();
+    if (SE.route) { location.hash = "#/signin"; SE.route(true); }
+  }
   const sleep = (t) => new Promise((r) => setTimeout(r, t));
   function send(op) { outbox.push(op); return flush(); }
   function flush() {
@@ -515,7 +615,9 @@
           failures = 0;
           if (warnedOffline) { warnedOffline = false; SE.toast && SE.toast("Back online. Your work is saved."); }
         } catch (e) {
-          if (e.offline || e.status >= 500 || e.status === 429) {
+          // 500 can also mean this one change will never work, so it doesn't hold up the others forever.
+          if (e.status === 500) op.broken = (op.broken || 0) + 1;
+          if ((e.offline || e.status >= 500 || e.status === 429) && !(op.broken >= 6)) {
             failures++;
             if (!warnedOffline && failures >= 2) { warnedOffline = true; SE.toast && SE.toast("Can't reach the server. Your work will save when you're back online."); }
             await sleep(Math.min(30000, 1000 * 2 ** Math.min(failures, 5)));
@@ -524,7 +626,11 @@
           outbox.shift();
           if (op.onError && (await op.onError(e))) continue;
           console.warn("STEM 207: a change couldn't be saved", e);
-          if (e.status === 401) { SE.toast && SE.toast("Your sign-in expired. Please sign in again."); outbox.length = 0; }
+          if (e.status === 401) {   // drop only this person's changes; someone else's may still be waiting
+            for (let i = outbox.length - 1; i >= 0; i--) if (outbox[i].who === op.who) outbox.splice(i, 1);
+            if (op.who) writeUnsent(readUnsent().filter((u) => u.token !== op.who));
+            endSession(op.who);
+          }
           else SE.toast && SE.toast("One change couldn't be saved. Refresh the page to see the latest.");
         }
       }
@@ -548,6 +654,7 @@
 
   async function initCloud() {
     db = emptyDb();
+    resendUnsent();
     const s = readSession();
     if (!s || !s.cloud) { if (s) writeSession(null); return; }
     try {
@@ -633,7 +740,15 @@
       const s = readSession();
       if (CLOUD) {
         await Promise.race([flush(), sleep(4000)]);
-        if (s && s.role === "student" && s.token) SE.cloud.rpc("student_sign_out", { p_token: s.token }).catch(() => {});
+        // A teacher with unsaved changes is told once; signing out again goes ahead.
+        if (s && s.role === "educator" && outbox.some((o) => !o.who) && !warnedLeaving) {
+          warnedLeaving = true;
+          SE.toast && SE.toast("Some changes aren't saved yet. Check the internet, then sign out again.");
+          return false;
+        }
+        warnedLeaving = false;
+        // The sign-in ends after the student's last answer is in (right away when nothing is waiting).
+        if (s && s.role === "student" && s.token) flush().then(() => SE.cloud.rpc("student_sign_out", { p_token: s.token })).catch(() => {});
         if (s && s.role === "educator") await SE.cloud.signOut();
         db = emptyDb();
         journey = null;
@@ -675,9 +790,10 @@
           return { ok: true, educator: db.educators[0], cls };
         } catch (e) { return { ok: false, ...authError(e) }; }
       }
-      if (db.educators.some((e) => e.email === email)) return { ok: false, field: "email", error: "An account with this email already exists. Sign in instead." };
       const salt = SE.uid("salt");
       const educator = { id: SE.uid("edu"), name, email, salt, hash: await hash(password, salt), createdAt: Date.now() };
+      // Checked after the wait above, so pressing the button twice can't make two accounts.
+      if (db.educators.some((e) => e.email === email)) return { ok: false, field: "email", error: "An account with this email already exists. Sign in instead." };
       db.educators.push(educator);
       const cls = { id: SE.uid("cls"), name: String(className || "").trim() || `${name}'s class`, code: newClassCode(), educatorId: educator.id, createdAt: Date.now() };
       db.classes.push(cls);
@@ -923,12 +1039,9 @@
       const e = { id: SE.uid("ev"), studentId: st.id, classId: st.classId, type, at: Date.now(), data };
       db.events.push(e);
       if (CLOUD) {
-        send({
-          run: async () => {
-            const r = await SE.cloud.rpc("student_log", { p_token: s.token, p_event: { id: e.id, type, at: e.at, data } });
-            if (r && r.ok === false) { const err = new Error("Your sign-in expired. Please sign in again."); err.status = 401; throw err; }
-          }
-        });
+        const event = { id: e.id, type, at: e.at, data };
+        writeUnsent(readUnsent().concat({ token: s.token, studentId: st.id, event }).slice(-400));
+        send({ ...eventOp(s.token, event), id: e.id });
         // A sent mission can move the class journey: refresh the class totals once it's saved.
         if (type === "mission_completed") flush().then(() => loadJourney(s.token, st.classId)).catch(() => {});
       } else save();
@@ -1142,7 +1255,7 @@
       const t = clip(title, 80) || "My Website", h = String(html || "").slice(0, 60000), c = String(css || "").slice(0, 60000);
       if (CLOUD) {
         if (websitesMissing) return false;
-        send({ run: async () => { const r = await SE.cloud.rpc("website_save", { p_token: s.token, p_title: t, p_html: h, p_css: c }); if (r && r.ok === false && r.error === "session") { const err = new Error("Your sign-in expired. Please sign in again."); err.status = 401; throw err; } },
+        send({ who: s.token, run: async () => { const r = await SE.cloud.rpc("website_save", { p_token: s.token, p_title: t, p_html: h, p_css: c }); if (r && r.ok === false && r.error === "session") { const err = new Error("Your sign-in expired. Please sign in again."); err.status = 401; throw err; } },
           onError: async (e) => { if (missingFn(e)) { websitesMissing = true; return true; } return false; } });
         return true;
       }

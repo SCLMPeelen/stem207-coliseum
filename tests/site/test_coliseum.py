@@ -101,6 +101,13 @@ async def local(b):
     ok("other classes stay", await pg.evaluate("!!SE.store.classByCode('MOOSE7')"))
     ok("grades 9-12 can be chosen and has activities", await pg.evaluate("STEM.gradeBands.some((g) => g.id === '9-12') && STEM.activities.filter((a) => a.grades.includes('9-12')).length") == 6)
     await go(pg, L + "#/moxie"); ok("the ESP32 course is called Harbor Circuits", "Harbor Circuits" in await pg.inner_text("#app") and "Moxie" not in await pg.inner_text("#app"))
+    # Start on Home goes straight into a lab, so it asks the "before" question too; it must survive a reload and count as started
+    await pg.evaluate("SE.store.signOut()"); await student(pg, L, "MOOSE7", "Ava R.", ["pine", "lighthouse", "moon"])
+    c = await pg.evaluate("(() => { const u = SE.store.currentUser(); SE.store.unassign(u.classId, SE.store.assignmentsFor(u.classId).map((a) => a.activityId)); SE.store.assign(u.classId, ['lab-robot-chef', 'lab-captain-code'].filter((x) => SE.activityById[x]).slice(-1)); return u.classId; })()")
+    await go(pg, L + "#/me"); await go(pg, L + "#/"); q = pg.locator(".conf-before--home [data-conf=got-it]")
+    if await q.count():
+        await q.click(); await pg.reload(); await pg.wait_for_timeout(500); ok("the answer on Home is kept, and isn't asked again", await pg.locator(".conf-before--home").count() == 0 and await pg.evaluate("SE.store.eventsFor(SE.store.currentUser().id).some((e) => e.type === 'confidence_check' && e.data.level === 'got-it')"))
+    else: ok("Home asks how sure they are before a lab", False, await pg.inner_text("#app"))
     ok("local: no page errors", not errs, errs); await ctx.close()
 
 async def cloud(b):

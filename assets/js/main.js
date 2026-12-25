@@ -29,7 +29,7 @@
     nav.querySelectorAll("[data-signout]").forEach((b) => b.addEventListener("click", async (e) => {
       if (b.tagName === "BUTTON") e.preventDefault();
       b.disabled = true;
-      await SE.store.signOut();
+      if ((await SE.store.signOut()) === false) { b.disabled = false; return; }
       location.hash = "#/signin";
       route(true);
     }));
@@ -48,8 +48,21 @@
     return { parts, anchor: anchor || "" };
   }
 
-  let lastKey = null;
+  /* If a page can't be drawn, say so and offer a way out: never a blank or half-drawn page. */
   function route(force) {
+    try { drawRoute(force); }
+    catch (e) {
+      console.error("STEM 207: this page couldn't be drawn", e);
+      document.getElementById("app").innerHTML = `<div class="wrap section"><h1 tabindex="-1">Something went wrong on this page</h1>
+        <p>Your saved work is safe. Try the page again, or go back to the start.</p>
+        <p><button type="button" class="btn btn--primary" id="page-retry">${icon("refresh")}Try again</button> <a class="btn btn--ghost" href="#/">Go to the start</a></p></div>`;
+      document.getElementById("page-retry").addEventListener("click", () => location.reload());
+      try { renderNav(SE.store.currentUser(), ""); } catch (x) { document.getElementById("site-nav").innerHTML = ""; }
+    }
+  }
+
+  let lastKey = null;
+  function drawRoute(force) {
     const { parts, anchor } = parseRoute();
     const key = parts.join("/");
     if (!force && key === lastKey && anchor) { jumpTo(anchor); return; }
@@ -69,9 +82,20 @@
     if (SE.speech) SE.speech.stop();
     document.body.classList.remove("has-overlay");
 
+    // Signed in, but the server didn't answer: keep the address and offer to try again.
+    if (!user && !isPublic && SE.store.loadError && SE.store.session()) {
+      document.title = "Can't connect · STEM 207";
+      document.getElementById("app").innerHTML = `<div class="wrap section"><h1 tabindex="-1">We can't reach STEM 207 right now</h1>
+        <p>You're still signed in, and your work is safe. Check the internet, then try again.</p>
+        <p><button type="button" class="btn btn--primary" id="page-retry">${icon("refresh")}Try again</button> <a class="btn btn--ghost" href="#/signin">Go to sign in</a></p></div>`;
+      document.getElementById("page-retry").addEventListener("click", () => location.reload());
+      renderNav(null, "");
+      return;
+    }
     if (!user && !isPublic) { location.replace("#/signin"); return; }
 
     const MOVED = {
+      __proto__: null,   // so an address like #/constructor is just a page that doesn't exist
       library: "#/activities", explore: "#/plans", "teach/missions": "#/teach/plans",
       "teach/pathways": "#/teach/plans", "teach/class": "#/teach/classes", "teach/reflections": "#/teach/checks"
     };
@@ -80,7 +104,7 @@
     if (a === "area" && b) { location.replace(`#/activities/${b}`); return; }
     if (a === "my" && b === "pathways") { location.replace(c ? `#/plans/${c}` : "#/plans"); return; }
     // The coding pathway and the AI route are Learning Plan templates now.
-    const tpl = { pathway: "tpl-coding-foundations", "ai-route": "tpl-ai-route" }[a === "teach" && b === "pathway" ? "pathway" : a];
+    const tpl = { __proto__: null, pathway: "tpl-coding-foundations", "ai-route": "tpl-ai-route" }[a === "teach" && b === "pathway" ? "pathway" : a];
     if (tpl && (a !== "teach" || b === "pathway")) {
       location.replace(user.role === "educator" ? `#/teach/plans/${tpl}` : "#/plans");
       return;
@@ -152,8 +176,9 @@
       jumpTo(anchor);
     } else if (!force || isAuthRoute) {
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });   // a new page starts at the top right away (no smooth scroll)
-      const h1 = document.querySelector("#app h1");
-      if (h1 && booted) h1.focus({ preventScroll: true });
+      // A page with one thing to type (the class code) keeps the cursor there; others start at the heading.
+      const h1 = document.querySelector("#app [data-first-focus]") || document.querySelector("#app h1");
+      if (h1 && (booted || h1.matches("input"))) h1.focus({ preventScroll: true });
     }
     // A view can ask for one adjustment after the router's own scroll (labs on short screens, lab-shell.js).
     if (typeof SE.afterRoute === "function") { const fn = SE.afterRoute; SE.afterRoute = null; fn({ fresh: !anchor && (!force || isAuthRoute) }); }
@@ -203,7 +228,7 @@
   SE.paintBrand();
   window.addEventListener("hashchange", () => route(false));
   window.addEventListener("resize", setScrollPad);
-  SE.store.ready.then(() => {
+  SE.store.ready.catch((e) => { console.error("STEM 207: start-up problem", e); SE.store.loadError = e; }).then(() => {
     const note = document.getElementById("storage-note");
     if (note && SE.store.mode === "cloud") note.textContent = "Data is saved in your school's STEM 207 database.";
     if (SE.store.loadError) SE.toast("We couldn't load your latest data. Check the internet connection, then refresh.");

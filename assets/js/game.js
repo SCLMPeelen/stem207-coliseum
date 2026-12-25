@@ -74,11 +74,11 @@
       labsTouched: 0, labsFull: 0, labLevelsDone: 0,
       passedIds: new Set()   // for crew patches
     };
-    const labLevels = {}; // labId -> Set of completed level indexes
+    const labLevels = Object.create(null); // labId -> Set of completed level indexes
     c.labSets = labLevels;
-    const labResults = {}; // labId -> { level: latest result }
+    const labResults = Object.create(null); // labId -> { level: latest result }
     const labTimes = [];
-    const labStats = {}; // labId -> { runs, hints }
+    const labStats = Object.create(null); // labId -> { runs, hints }
     let xp = 0;
     const completedIds = new Set();   // passed by the teacher
     const sentIds = new Set();        // sent at least once
@@ -89,8 +89,8 @@
     const notes = [];    // teacher_note events, private to this student
     const earned = {}; // patchId -> at
     const opened = new Set();
-    const steps = {}; // activityId -> Set of checked step indexes
-    const missions = {}; // activityId -> { submitted, confirmed, tryAgain } (latest events)
+    const steps = Object.create(null); // activityId -> Set of checked step indexes
+    const missions = Object.create(null); // activityId -> { submitted, confirmed, tryAgain } (latest events)
     let lastActive = 0;
 
     const checkPatches = (at) => {

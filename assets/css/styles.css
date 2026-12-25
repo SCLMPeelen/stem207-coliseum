@@ -1486,7 +1486,7 @@ a.kpi:hover { border-color: var(--teal); }
 .login-card header strong { font-family: var(--font-display); font-size: var(--step-2); }
 .login-card__code b { font-family: var(--font-display); letter-spacing: .12em; font-size: 1.15rem; }
 .login-card__pics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
-.pic-chip { display: grid; justify-items: center; gap: .2rem; padding: .5rem .2rem; border-radius: 10px; background: var(--bg); font-size: .8rem; font-weight: 700; }
+.pic-chip { display: grid; justify-items: center; align-content: start; gap: .2rem; padding: .5rem .2rem; border-radius: 10px; background: var(--bg); font-size: .75rem; line-height: 1.2; font-weight: 700; text-align: center; }
 .pic-chip svg { width: 2rem; height: 2rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .login-card__tools { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; padding-top: .6rem; border-top: 1px solid var(--line); }
 .confirm-inline { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-size: .9rem; font-weight: 700; color: #b42318; }
@@ -2678,6 +2678,7 @@ body[data-role="student"] .grownup-link { display: none; }   /* no sign-up links
 .debrief-more[open] { display: grid; gap: 1rem; }
 .more-about__body { display: grid; gap: 1rem; margin-top: 1rem; }
 .conf-before { padding-block: .9rem; }
+.conf-before--home { padding-block: .4rem 0; }
 .conf-before h2 { font-size: 1.05rem; margin: 0 0 .5rem; }
 .conf-before__opts { display: flex; flex-wrap: wrap; gap: .5rem; }
 .conf-before__done { display: flex; align-items: center; gap: .5rem; margin: 0; }

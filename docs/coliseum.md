@@ -27,3 +27,10 @@ What this copy adds to Matt Jones's STEM 207, and how to turn it on. Read before
 - **Next classes:** `STEM.nextClasses` in `coliseum.js`. Grown-ups see them at `#/classes`; students never see a sign-up link.
 
 Test: `tests/run.sh tests/site/test_coliseum.py` (the cloud part needs `tests/backend/setup-postgres.sh`, run once as root).
+
+## What keeps it from breaking
+- **Bad records:** `cleanEvent` and `repair` in `store.js` check every event and all saved browser data before a page uses them. A new event field that holds a list or an object must be added to `LISTS` there, or it's emptied. `level` and `step` are numbers (except the word in `confidence_check`).
+- **Unsent answers:** in cloud mode, a student's events also wait in `localStorage` (`stem207:unsent`) until the server has them, and are sent the next time the site opens on that device.
+- **Limits:** `supabase/update-15-limits.sql` caps what one student can save, corrects impossible times, and keeps 10 sign-ins per student.
+- **Page errors:** `route()` in `main.js` shows "Something went wrong" with a way out, never a blank page.
+- **Tests:** `tests/site/test_break.py` (bad addresses, damaged data, hostile text, random tapping) and `test_break_cloud.py` (lost internet, busy server, floods; needs the test Postgres).

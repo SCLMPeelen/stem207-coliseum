@@ -7,17 +7,19 @@
   const STEM = window.STEM;
   const SE = (window.SE = window.SE || {});
 
-  /* ───────── Lookups ───────── */
-  SE.areaById = Object.fromEntries(STEM.areas.map((a) => [a.id, a]));
+  /* ───────── Lookups ─────────
+     No prototype, so an address like #/activity/constructor finds nothing instead of a built-in function. */
+  const lookup = (pairs) => Object.assign(Object.create(null), Object.fromEntries(pairs));
+  SE.areaById = lookup(STEM.areas.map((a) => [a.id, a]));
   // Areas with published missions. A "coming-soon" area shows as a card only (no filters, map, or suggestions).
   SE.liveAreas = STEM.areas.filter((a) => a.status !== "coming-soon");
-  SE.levelById = Object.fromEntries(STEM.levels.map((l) => [l.id, l]));
-  SE.gradeById = Object.fromEntries(STEM.gradeBands.map((g) => [g.id, g]));
+  SE.levelById = lookup(STEM.levels.map((l) => [l.id, l]));
+  SE.gradeById = lookup(STEM.gradeBands.map((g) => [g.id, g]));
   // Drafts (STEM.drafts) are looked up by id in every publication state; only published records are in STEM.activities.
-  SE.activityById = Object.fromEntries(STEM.activities.concat(STEM.drafts || []).map((a) => [a.id, a]));
-  SE.levelOrder = Object.fromEntries(STEM.levels.map((l, i) => [l.id, i]));
-  SE.patchById = Object.fromEntries(STEM.progression.patches.map((p) => [p.id, p]));
-  SE.pictureById = Object.fromEntries(STEM.progression.pictures.map((p) => [p.id, p]));
+  SE.activityById = lookup(STEM.activities.concat(STEM.drafts || []).map((a) => [a.id, a]));
+  SE.levelOrder = lookup(STEM.levels.map((l, i) => [l.id, i]));
+  SE.patchById = lookup(STEM.progression.patches.map((p) => [p.id, p]));
+  SE.pictureById = lookup(STEM.progression.pictures.map((p) => [p.id, p]));
 
   /* ───────── Icons (inline SVG, stroke-based) ───────── */
   const ICONS = {

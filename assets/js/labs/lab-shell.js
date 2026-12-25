@@ -88,7 +88,7 @@
       return;
     }
     // Default to the first unfinished level
-    let idx = levelParam != null && !isNaN(Number(levelParam)) ? Math.max(0, Math.min(lab.levels.length - 1, Number(levelParam) - 1)) : lab.levels.findIndex((_, i) => !done.has(i));
+    let idx = levelParam != null && !isNaN(Number(levelParam)) ? Math.max(0, Math.min(lab.levels.length - 1, Math.floor(Number(levelParam)) - 1)) : lab.levels.findIndex((_, i) => !done.has(i));
     if (idx < 0) idx = 0;
     const level = lab.levels[idx];
     const activity = STEM_activityForLab(lab.id);

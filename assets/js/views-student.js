@@ -156,6 +156,12 @@
         </nav>
       </div>`;
 
+    // Start opens a lab straight from here, skipping its activity page, so the "before" question is asked here too.
+    if (next && labOf(next.a) && SE.confidenceBefore) {
+      const q = SE.confidenceBefore(user, next.a), row = document.querySelector("#upnext .today-card__actions");
+      if (q && row) { q.classList.remove("block"); q.classList.add("conf-before--home"); row.after(q); }
+    }
+
     const btn = document.getElementById("help-btn");
     if (btn) btn.addEventListener("click", () => {
       const panel = document.getElementById("help-panel");
