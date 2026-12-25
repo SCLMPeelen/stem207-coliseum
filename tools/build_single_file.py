@@ -18,6 +18,7 @@ for css in re.findall(r'<link rel="stylesheet" href="(assets/css/[^"]+)">', html
                         "<style>\n" + (ROOT / css).read_text(encoding="utf-8") + "\n</style>")
 
 scripts = re.findall(r'<script src="(assets/js/[^"]+)"></script>', html)
+scripts.insert(scripts.index("assets/js/views-auth.js"), "tools/preview-accounts.js")   # test accounts, preview only
 bundle = "\n".join(f"/* ---- {s} ---- */\n" + (ROOT / s).read_text(encoding="utf-8") for s in scripts)
 html = re.sub(r'\s*<script src="assets/js/[^"]+"></script>', "", html)
 html = html.replace("</body>", "<script>\n" + bundle.replace("</script", "<\\/script") + "\n</script>\n</body>")

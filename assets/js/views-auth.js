@@ -25,6 +25,7 @@
     </section>`;
 
   const CLOUD = SE.store.mode === "cloud";
+  const TEST = window.STEM207_TEST;   // the one-file preview's test accounts (tools/preview-accounts.js)
   const prototypeNote = CLOUD
     ? `<p class="auth__fine">${icon("lock", 'class="inline-icon"')}Accounts and progress are saved securely in your school's STEM 207 database.</p>`
     : `<p class="auth__fine">${icon("lock", 'class="inline-icon"')}Prototype: accounts are saved only in this browser on this device.</p>`;
@@ -82,6 +83,7 @@
         </div>
         <button class="btn btn--launch btn--big" type="submit">Next ${icon("arrowRight")}</button>
       </form>
+      ${TEST ? `<div class="demo-hint">${icon("flag")}<p><strong>Test students:</strong> class code <code>${TEST.classCode}</code>. ${TEST.students.map((s) => `<br><strong>${s.name}</strong>: ${s.pics.map((p) => `<span class="pic-inline">${icon(p)}${esc(SE.pictureById[p].name)}</span>`).join(", ")}`).join("")}</p></div>` : ""}
       ${CLOUD ? "" : `<div class="demo-hint">${icon("flag")}<p><strong>Trying the prototype?</strong> Use class code <code>${demo.classCode}</code>, then pick <strong>${demo.studentName}</strong> and the pictures ${demo.studentCode.map((p) => `<span class="pic-inline">${icon(p)}${esc(SE.pictureById[p].name)}</span>`).join(", ")}.</p></div>`}
       ${prototypeNote}`);
     const input = document.getElementById("class-code");
@@ -191,11 +193,17 @@
         </div>
         <button class="btn btn--primary btn--big" type="submit">Sign in</button>
       </form>
+      ${TEST ? `<div class="demo-hint">${icon("flag")}<p><strong>Test teacher:</strong> an almost empty account with one class. <button type="button" class="linkish" id="fill-test">Fill in the test teacher</button></p></div>` : ""}
       ${CLOUD ? "" : `<div class="demo-hint">${icon("flag")}<p><strong>Trying the prototype?</strong> Sign in to the sample class with <code>${demo.email}</code> and password <code>${demo.password}</code>. <button type="button" class="linkish" id="fill-demo">Fill it in for me</button></p></div>`}
       ${CLOUD ? `<p class="auth__alt"><a href="#/forgot">Forgot your password?</a></p>` : ""}
       <p class="auth__alt">New here? <a href="#/signup">Create an educator account</a></p>
       ${prototypeNote}`);
     bindPwToggle();
+    if (TEST) document.getElementById("fill-test").addEventListener("click", () => {
+      document.getElementById("edu-email").value = TEST.email;
+      document.getElementById("edu-pw").value = TEST.password;
+      document.querySelector("#edu-form button[type=submit]").focus();
+    });
     if (document.getElementById("fill-demo")) document.getElementById("fill-demo").addEventListener("click", () => {
       document.getElementById("edu-email").value = demo.email;
       document.getElementById("edu-pw").value = demo.password;

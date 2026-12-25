@@ -628,6 +628,7 @@
 
     /* Session */
     session: () => readSession(),
+    restoreSession: (s) => { if (!CLOUD) writeSession(s); },
     async signOut() {
       const s = readSession();
       if (CLOUD) {
