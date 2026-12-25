@@ -42,8 +42,8 @@ start_cloud() {
   fi
   for _ in $(seq 20); do psql -X -q -h /tmp -p 5433 -U postgres -d s207 -c "select 1" >/dev/null 2>&1 && break; sleep 0.25; done
   # Keep the test database's schema current (all updates are safe to rerun).
-  for f in supabase/update-*.sql; do psql -X -q -h /tmp -p 5433 -U postgres -d s207 -f "$f" >/dev/null 2>&1; done
-  up "$CLOUD" || { PORT=8787 node tests/backend/mock-supabase.js >/tmp/stem207-cloud.log 2>&1 & started+=($!); }
+  for f in $(ls supabase/update-*.sql | sort -V); do psql -X -q -h /tmp -p 5433 -U postgres -d s207 -f "$f" >/dev/null 2>&1; done
+  up "$CLOUD" || { AUTO_INVITE=1 PORT=8787 node tests/backend/mock-supabase.js >/tmp/stem207-cloud.log 2>&1 & started+=($!); }
   for _ in $(seq 20); do up "$CLOUD" && return 0; sleep 0.25; done
   return 1
 }

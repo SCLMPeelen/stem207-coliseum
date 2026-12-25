@@ -70,19 +70,28 @@
 
   /* ───────── Class codes and picture codes ───────── */
   const CODE_WORDS = ["MOOSE", "PUFFIN", "LOBSTR", "ACADIA", "BAXTER", "CASCO", "KENNEBC", "PINE", "LOON", "BEACON"];
+  /* A word kids can say, then 5 random letters and numbers (no 0/O or 1/I/L mix-ups): about 280 million codes.
+     Random numbers come from the browser's crypto, and the server also limits wrong guesses (update-14). */
+  const CODE_CHARS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+  const pick = (n) => {
+    if (window.crypto && crypto.getRandomValues) { const b = new Uint32Array(1), top = Math.floor(2 ** 32 / n) * n; do crypto.getRandomValues(b); while (b[0] >= top); return b[0] % n; }
+    return Math.floor(Math.random() * n);
+  };
+  const randomCode = () => CODE_WORDS[pick(CODE_WORDS.length)] + Array.from({ length: 5 }, () => CODE_CHARS[pick(CODE_CHARS.length)]).join("");
+  const cleanCode = (code) => String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   function newClassCode() {
     let code;
     do {
-      code = `${CODE_WORDS[Math.floor(Math.random() * CODE_WORDS.length)]}${Math.floor(Math.random() * 90 + 10)}`;
+      code = randomCode();
     } while (db.classes.some((c) => c.code === code));
     return code;
   }
-  function newPictureCode(rand = Math.random) {
+  function newPictureCode(rand) {
     const ids = STEM.progression.pictures.map((p) => p.id);
     const out = [];
     while (out.length < 3) {
-      const pick = ids[Math.floor(rand() * ids.length)];
-      if (!out.includes(pick)) out.push(pick);
+      const p = ids[rand ? Math.floor(rand() * ids.length) : pick(ids.length)];
+      if (!out.includes(p)) out.push(p);
     }
     return out;
   }
@@ -335,6 +344,17 @@
     if (s && s.role !== "student" && s.role !== "educator") writeSession(null);
   }
 
+  /* Workshop classes delete themselves on their end date, with their students and work (the server does this in cloud mode). */
+  function purgeExpired() {
+    const gone = db.classes.filter((c) => c.expiresAt && c.expiresAt < Date.now()).map((c) => c.id);
+    if (!gone.length) return;
+    const ids = new Set(db.students.filter((s) => gone.includes(s.classId)).map((s) => s.id));
+    ["students", "events", "assignments", "messages", "teams", "pathwayAssignments", "websites"].forEach((k) => { db[k] = (db[k] || []).filter((x) => !gone.includes(x.classId) && !ids.has(x.studentId)); });
+    db.kudos = (db.kudos || []).filter((k) => !ids.has(k.studentId) && !ids.has(k.websiteId));
+    db.classes = db.classes.filter((c) => !gone.includes(c.id));
+    save();
+  }
+
   function init() {
     dropUnknownSession();
     db = readDb();
@@ -370,6 +390,7 @@
       Object.assign(db, { websites: has ? d.websites : [], kudos: has ? d.kudos : [] });
       save();
     }
+    purgeExpired();
     return ensureDemoHash();
   }
 
@@ -379,7 +400,7 @@
   const iso = (n) => new Date(n || Date.now()).toISOString();
   const fromRow = {
     educator: (r) => ({ id: r.id, name: r.name, email: r.email, createdAt: ms(r.created_at) }),
-    cls: (r) => ({ id: r.id, name: r.name, code: r.code, educatorId: r.educator_id, isDemo: r.is_demo, createdAt: ms(r.created_at), archivedAt: r.archived_at ? ms(r.archived_at) : null }),
+    cls: (r) => ({ id: r.id, name: r.name, code: r.code, educatorId: r.educator_id, isDemo: r.is_demo, createdAt: ms(r.created_at), archivedAt: r.archived_at ? ms(r.archived_at) : null, expiresAt: r.expires_at ? ms(r.expires_at) : null }),
     student: (r) => ({ id: r.id, classId: r.class_id, displayName: r.display_name, gradeBand: r.grade_band, picCode: r.pic_code, isDemo: r.is_demo, createdAt: ms(r.created_at) }),
     event: (r) => ({ id: r.id, studentId: r.student_id, classId: r.class_id, type: r.type, at: Number(r.at), data: r.data || {}, by: r.by || undefined, isDemo: r.is_demo }),
     assignment: (r) => ({ id: r.id, classId: r.class_id, activityId: r.activity_id, assignedAt: ms(r.assigned_at), dueDate: r.due_date || null, note: r.note || null, isDemo: r.is_demo }),
@@ -394,7 +415,7 @@
     kudos: (r) => ({ websiteId: r.website_id, studentId: r.student_id, kind: r.kind, at: ms(r.at) })
   };
   const toRow = {
-    cls: (c) => ({ id: c.id, educator_id: c.educatorId, name: c.name, code: c.code, is_demo: !!c.isDemo, created_at: iso(c.createdAt) }),
+    cls: (c) => ({ id: c.id, educator_id: c.educatorId, name: c.name, code: c.code, is_demo: !!c.isDemo, created_at: iso(c.createdAt), ...(c.expiresAt ? { expires_at: iso(c.expiresAt) } : {}) }),
     student: (s) => ({ id: s.id, class_id: s.classId, display_name: s.displayName, grade_band: s.gradeBand, pic_code: s.picCode, is_demo: !!s.isDemo, created_at: iso(s.createdAt) }),
     event: (e) => ({ id: e.id, student_id: e.studentId, class_id: e.classId, type: e.type, at: e.at, data: e.data || {}, by: e.by || null, is_demo: !!e.isDemo }),
     // note is sent only when set, so assigning still works before supabase/update-3 is run.
@@ -407,10 +428,13 @@
     pathwayAssignment: (a) => ({ id: a.id, class_id: a.classId, pathway_id: a.pathwayId, version: a.version, assigned_at: iso(a.assignedAt), due_date: a.dueDate || null, note: a.note || null, is_demo: !!a.isDemo })
   };
   const emptyDb = () => ({ version: 7, educators: [], classes: [], students: [], events: [], assignments: [], messages: [], teams: [], pathways: [], pathwayVersions: [], pathwayAssignments: [], websites: [], kudos: [] });
-  const cloudCode = () => `${CODE_WORDS[Math.floor(Math.random() * CODE_WORDS.length)]}${Math.floor(Math.random() * 900 + 100)}`;
+  const cloudCode = randomCode;
 
+  let admin = false;   // may this teacher invite others? (site_admins, update-14)
   async function loadEducator(user) {
     journey = null;
+    await SE.cloud.rpc("purge_my_workshops", {}, true).catch((e) => { if (e.offline) throw e; console.warn("STEM 207: run supabase/update-14-coliseum.sql", e); });
+    admin = await SE.cloud.rpc("am_i_admin", {}, true).then((r) => r === true, () => false);
     // Educator pathways arrive with supabase/update-6-pathways.sql; until then there are none.
     const missing6 = (e) => { if (e.offline) throw e; console.warn("STEM 207: pathway tables missing (run supabase/update-6-pathways.sql)", e); return []; };
     // Students' websites arrive with supabase/update-13-student-websites.sql; until then the Websites list says so.
@@ -568,6 +592,7 @@
     if (e.offline) return { field: "email", error: "Can't reach the server. Check your internet connection and try again." };
     if (m.includes("not_confirmed") || m.includes("not confirmed")) return { field: "email", error: "Confirm your email first: open the link Supabase sent you, then sign in." };
     if (m.includes("invalid") && (m.includes("credential") || m.includes("grant") || m.includes("login"))) return { field: "password", error: "That email and password don't match. Check for typos and try again." };
+    if (m.includes("invite_required") || m.includes("saving new user")) return { field: "invite", error: "That invite code didn't work. It may be mistyped, used, or older than 14 days. Ask STEM Coliseum for a new one." };
     if (m.includes("already") || m.includes("exists")) return { field: "email", error: "An account with this email already exists. Sign in instead." };
     if (m.includes("password")) return { field: "password", error: e.message };
     return { field: "email", error: e.message || "Something went wrong. Try again." };
@@ -630,15 +655,16 @@
     },
 
     /* Educators */
-    async createEducator({ name, email, password, className }) {
+    async createEducator({ name, email, password, className, invite }) {
       email = String(email || "").trim().toLowerCase();
       name = String(name || "").trim();
       if (!name) return { ok: false, field: "name", error: "Enter your name as students will see it, like Ms. Lopez." };
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, field: "email", error: "Enter a full email address, like name@school.org." };
       if (String(password || "").length < 8) return { ok: false, field: "password", error: "Use at least 8 characters for your password." };
       if (CLOUD) {
+        if (!cleanCode(invite)) return { ok: false, field: "invite", error: "Enter the invite code from STEM Coliseum." };
         try {
-          const r = await SE.cloud.signUp(email, password, name);
+          const r = await SE.cloud.signUp(email, password, name, cleanCode(invite));
           if (r.needsConfirm) return { ok: false, field: "email", error: "Almost done: check your email for a link to confirm your account, then sign in." };
           await loadEducator(r.session.user);
           const cls = { id: SE.uid("cls"), name: String(className || "").trim() || `${name}'s class`, code: cloudCode(), educatorId: r.session.user.id, createdAt: Date.now() };
@@ -682,11 +708,12 @@
     classesFor: (educatorId) => db.classes.filter((c) => c.educatorId === educatorId && !c.archivedAt),
     archivedClassesFor: (educatorId) => db.classes.filter((c) => c.educatorId === educatorId && c.archivedAt),
     classById: (id) => db.classes.find((c) => c.id === id),
-    classByCode: (code) => db.classes.find((c) => !c.archivedAt && c.code === String(code || "").trim().toUpperCase().replace(/\s+/g, "")),
+    classByCode: (code) => db.classes.find((c) => !c.archivedAt && c.code === cleanCode(code)),
     /* Student sign-in step 1: the class and its roster (names only), or null. */
     async findClass(code) {
       if (CLOUD) {
         const r = await SE.cloud.rpc("class_roster", { p_code: String(code || "") });
+        if (r && r.error) return { locked: true };
         return r ? { id: r.id, name: r.name, code: r.code, students: r.students || [] } : null;
       }
       const cls = SE.store.classByCode(code);
@@ -729,11 +756,39 @@
       db.kudos = (db.kudos || []).filter((k) => !ids.has(k.studentId) && !ids.has(k.websiteId));
       if (CLOUD) send(restOp("DELETE", `/classes?id=eq.${encodeURIComponent(id)}`, undefined, "return=minimal")); else save();
     },
-    createClass(educatorId, name) {
-      const cls = { id: SE.uid("cls"), name: String(name || "").trim() || "New class", code: CLOUD ? cloudCode() : newClassCode(), educatorId, createdAt: Date.now() };
+    /* days: a workshop class that deletes itself after that many days (at the end of the day). */
+    createClass(educatorId, name, { days } = {}) {
+      const cls = { id: SE.uid("cls"), name: String(name || "").trim().slice(0, 80) || "New class", code: CLOUD ? cloudCode() : newClassCode(), educatorId, createdAt: Date.now() };
+      if (days) cls.expiresAt = new Date(Date.now() + days * SE.DAY).setHours(23, 59, 59, 0);
       db.classes.push(cls);
       if (CLOUD) send(insertClassOp(cls)); else save();
       return cls;
+    },
+
+    /* Keep a workshop class longer (its end date moves; it still deletes itself). */
+    extendClass(id, days) {
+      const c = SE.store.classById(id);
+      if (!c || !c.expiresAt) return;
+      c.expiresAt += days * SE.DAY;
+      if (CLOUD) send(restOp("PATCH", `/classes?id=eq.${encodeURIComponent(id)}`, { expires_at: iso(c.expiresAt) }, "return=minimal")); else save();
+    },
+    /* A new class code (if the old one got out). Students keep their pictures and their work. */
+    newCodeFor(id, tries = 0) {
+      const c = SE.store.classById(id);
+      if (!c) return null;
+      c.code = newClassCode();
+      if (CLOUD) send(restOp("PATCH", `/classes?id=eq.${encodeURIComponent(id)}`, { code: c.code }, "return=minimal", async (e) => {
+        if ((e.status === 409 || e.code === "23505") && tries < 5) { SE.store.newCodeFor(id, tries + 1); return true; }
+        return false;
+      })); else save();
+      return c.code;
+    },
+
+    /* Invites (cloud only): a site admin makes a single-use code another teacher needs to sign up. */
+    isAdmin: () => CLOUD && admin,
+    async createInvite(note) {
+      try { const r = await SE.cloud.rpc("create_invite", { p_note: String(note || "").slice(0, 80) }, true); return r && r.ok ? r.code : null; }
+      catch (e) { return null; }
     },
 
     /* Assigned missions: what a teacher has picked for a class, in the order assigned. */
@@ -841,7 +896,7 @@
         try { r = await SE.cloud.rpc("student_sign_in", { p_student_id: studentId, p_code: code }); }
         catch (e) { return { ok: false, error: e.offline ? "Can't reach the server. Check the internet connection and try again." : "Something went wrong. Try again." }; }
         if (!r || !r.ok) {
-          const msg = { locked: "Too many tries. Wait 10 minutes, or ask your teacher for your login card.", missing: "We couldn't find that explorer." }[r && r.error];
+          const msg = { locked: "Too many tries. Wait 10 minutes, or ask your teacher for your login card.", locked_day: "Too many tries today. Ask your teacher to give you new pictures.", missing: "We couldn't find that explorer." }[r && r.error];
           return { ok: false, error: msg || "Those pictures don't match. Try again, or ask your teacher for your login card." };
         }
         loadStudentState(r);

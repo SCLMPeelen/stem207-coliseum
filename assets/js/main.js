@@ -59,7 +59,8 @@
 
     const user = SE.store.currentUser();
     const [a, b, c] = parts;
-    const isAuthRoute = a === "signin" || a === "signup";
+    const isAuthRoute = ["signin", "signup", "forgot", "reset"].includes(a);
+    const isPublic = isAuthRoute || a === "privacy" || a === "classes";   // open to everyone, signed in or not
     let navKey = "";
     let title = "STEM 207";
 
@@ -68,7 +69,7 @@
     if (SE.speech) SE.speech.stop();
     document.body.classList.remove("has-overlay");
 
-    if (!user && !isAuthRoute) { location.replace("#/signin"); return; }
+    if (!user && !isPublic) { location.replace("#/signin"); return; }
 
     const MOVED = {
       library: "#/activities", explore: "#/plans", "teach/missions": "#/teach/plans",
@@ -94,6 +95,10 @@
     else if (a === "signin" && b === "student") { SE.views.signinStudent(); title = "Student sign in · STEM 207"; }
     else if (a === "signin" && b === "educator") { SE.views.signinEducator(); title = "Educator sign in · STEM 207"; }
     else if (a === "signup") { SE.views.signup(); title = "Create account · STEM 207"; }
+    else if (a === "forgot") { SE.views.forgot(); title = "Reset your password · STEM 207"; }
+    else if (a === "reset") { SE.views.resetPassword(); title = "New password · STEM 207"; }
+    else if (a === "privacy") { SE.views.privacy(); title = "Privacy · STEM 207"; }
+    else if (a === "classes") { SE.views.publicClasses(user); title = "Classes at STEM Coliseum · STEM 207"; }
     else if (a === "teach") {
       if (user.role !== "educator") { teachersOnly(); return; }
       navKey = { plans: "plans", classes: "classes", checks: "checks" }[b] || "teach";
@@ -184,6 +189,17 @@
 
   /* ───────── Start ───────── */
   let booted = false;
+  /* Links Supabase emails come back with their result in the address, like #access_token=…&type=recovery.
+     Read it once, then clear it from the address bar and the browser history. */
+  (function readEmailLink() {
+    const q = new URLSearchParams(location.hash.replace(/^#/, ""));
+    if (!q.has("access_token") && !q.has("error_description")) return;
+    const reset = q.get("type") === "recovery" && q.get("access_token");
+    if (reset) SE.recovery = reset;
+    history.replaceState(null, "", location.pathname + location.search + (reset ? "#/reset" : "#/signin/educator"));
+    const say = q.has("error_description") ? "That link has expired or was already used. Ask for a new one." : reset ? "" : "Email confirmed. Sign in to start.";
+    if (say) SE.store.ready.then(() => setTimeout(() => SE.toast(say), 300));
+  })();
   SE.paintBrand();
   window.addEventListener("hashchange", () => route(false));
   window.addEventListener("resize", setScrollPad);

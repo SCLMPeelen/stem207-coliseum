@@ -73,11 +73,11 @@
       <a class="auth__back" href="#/signin">${icon("arrowLeft")}Back</a>
       ${stepper(1)}
       <h1 tabindex="-1">What's your class code?</h1>
-      <p class="muted">Your teacher has it. It looks like a word and a number, like <strong>MOOSE7</strong>.</p>
+      <p class="muted">Your teacher has it. It starts with a word, then letters and numbers, like <strong>PUFFIN7K4QX</strong>. Capital letters don't matter.</p>
       <form id="code-form" class="form" novalidate>
         <div class="form__field">
           <label for="class-code">Class code</label>
-          <input id="class-code" class="input input--code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" aria-describedby="code-err">
+          <input id="class-code" class="input input--code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" aria-describedby="code-err">
           <p class="form__error" id="code-err" role="alert"></p>
         </div>
         <button class="btn btn--launch btn--big" type="submit">Next ${icon("arrowRight")}</button>
@@ -94,6 +94,7 @@
       let cls;
       try { cls = await SE.store.findClass(input.value); }
       catch (ex) { err.textContent = "We can't reach the server right now. Check the internet connection and try again."; return; }
+      if (cls && cls.locked) { err.textContent = "Too many wrong codes from this place. Wait 10 minutes, then try again."; return; }
       if (!cls) { err.textContent = "We couldn't find that class. Check the spelling with your teacher."; input.setAttribute("aria-invalid", "true"); return; }
       Object.assign(studentFlow, { step: 2, cls, student: null, picks: [], tries: 0 });
       SE.views.signinStudent();
@@ -191,6 +192,7 @@
         <button class="btn btn--primary btn--big" type="submit">Sign in</button>
       </form>
       ${CLOUD ? "" : `<div class="demo-hint">${icon("flag")}<p><strong>Trying the prototype?</strong> Sign in to the sample class with <code>${demo.email}</code> and password <code>${demo.password}</code>. <button type="button" class="linkish" id="fill-demo">Fill it in for me</button></p></div>`}
+      ${CLOUD ? `<p class="auth__alt"><a href="#/forgot">Forgot your password?</a></p>` : ""}
       <p class="auth__alt">New here? <a href="#/signup">Create an educator account</a></p>
       ${prototypeNote}`);
     bindPwToggle();
@@ -212,6 +214,67 @@
     });
   };
 
+  /* ───────── Forgot password (cloud mode) ───────── */
+  SE.views.forgot = function () {
+    if (!CLOUD) { location.replace("#/signin/educator"); return; }
+    app().innerHTML = shell(`
+      <a class="auth__back" href="#/signin/educator">${icon("arrowLeft")}Back</a>
+      <h1 tabindex="-1">Reset your password</h1>
+      <p class="muted">Enter the email you signed up with. We'll send you a link to choose a new password.</p>
+      <form id="fp-form" class="form" novalidate>
+        <div class="form__field">
+          <label for="fp-email">Email</label>
+          <input id="fp-email" class="input" type="email" autocomplete="username" aria-describedby="fp-email-err">
+          <p class="form__error" id="fp-email-err" role="alert"></p>
+        </div>
+        <button class="btn btn--primary btn--big" type="submit">Send the link</button>
+      </form>
+      <p id="fp-done" role="status"></p>
+      ${prototypeNote}`);
+    document.getElementById("fp-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearErrors();
+      const email = document.getElementById("fp-email").value.trim().toLowerCase(), btn = e.target.querySelector("button");
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return showError("fp-email", "Enter a full email address, like name@school.org.");
+      btn.disabled = true;
+      try { await SE.cloud.recover(email); }
+      catch (ex) { btn.disabled = false; return showError("fp-email", ex.offline ? "Can't reach the server. Check your internet connection and try again." : "Too many requests. Wait a few minutes and try again."); }
+      // The same words whether or not the account exists, so this page can't be used to look people up.
+      document.getElementById("fp-done").textContent = "If that email has an account, a link is on its way. Check your spam folder too.";
+    });
+  };
+  /* The page the emailed link opens. main.js puts the link's token in SE.recovery (memory only). */
+  SE.views.resetPassword = function () {
+    if (!CLOUD || !SE.recovery) { location.replace("#/forgot"); return; }
+    app().innerHTML = shell(`
+      <h1 tabindex="-1">Choose a new password</h1>
+      <form id="rp-form" class="form" novalidate>
+        <div class="form__field">
+          <label for="rp-pw">New password</label>
+          <div class="pw-wrap">
+            <input id="rp-pw" class="input" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="rp-pw-help rp-pw-err">
+            <button type="button" class="pw-toggle" aria-pressed="false" aria-label="Show password">${icon("eye")}</button>
+          </div>
+          <p class="field-help" id="rp-pw-help">At least 8 characters.</p>
+          <p class="form__error" id="rp-pw-err" role="alert"></p>
+        </div>
+        <button class="btn btn--primary btn--big" type="submit">Save password</button>
+      </form>`);
+    bindPwToggle();
+    document.getElementById("rp-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearErrors();
+      const pw = document.getElementById("rp-pw").value, btn = e.target.querySelector("button[type=submit]");
+      if (pw.length < 8) return showError("rp-pw", "Use at least 8 characters for your password.");
+      btn.disabled = true;
+      try { await SE.cloud.setPassword(SE.recovery, pw); }
+      catch (ex) { btn.disabled = false; return showError("rp-pw", ex.status === 401 || ex.status === 403 ? "This link has expired. Go back to sign in and ask for a new one." : ex.message); }
+      SE.recovery = null;
+      SE.toast("Password saved. Sign in with it.");
+      location.hash = "#/signin/educator";
+    });
+  };
+
   /* ───────── Educator sign-up ───────── */
   SE.views.signup = function () {
     app().innerHTML = shell(`
@@ -219,6 +282,12 @@
       <h1 tabindex="-1">Create an educator account</h1>
       <p class="muted">You'll get a class code to share with students. Students never need an email or password.</p>
       <form id="su-form" class="form" novalidate>
+        ${CLOUD ? `<div class="form__field">
+          <label for="su-invite">Invite code</label>
+          <input id="su-invite" class="input input--code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" aria-describedby="su-invite-help su-invite-err">
+          <p class="field-help" id="su-invite-help">Accounts are for teachers invited by STEM Coliseum. Each code works once.</p>
+          <p class="form__error" id="su-invite-err" role="alert"></p>
+        </div>` : ""}
         <div class="form__field">
           <label for="su-name">Your name, as students see it</label>
           <input id="su-name" class="input" autocomplete="name" placeholder="Ms. Lopez" aria-describedby="su-name-err">
@@ -265,11 +334,12 @@
       const res = await SE.store.createEducator({
         name: document.getElementById("su-name").value,
         className: document.getElementById("su-class").value,
+        invite: (document.getElementById("su-invite") || {}).value,
         email: document.getElementById("su-email").value,
         password: document.getElementById("su-pw").value
       });
       btn.disabled = false;
-      if (!res.ok) return showError({ name: "su-name", email: "su-email", password: "su-pw" }[res.field], res.error);
+      if (!res.ok) return showError({ invite: "su-invite", name: "su-name", email: "su-email", password: "su-pw" }[res.field], res.error);
       SE.toast(`Welcome, ${res.educator.name}. Your class code is ${res.cls.code}.`);
       location.hash = `#/teach/classes/${res.cls.id}`;
       SE.route(true);

@@ -10,7 +10,8 @@
  *   node tests/backend/mock-supabase.js        (needs psql; see tests/backend/README.md)
  *
  * Settings (environment variables): PORT (8787), PGURL (postgres connection string),
- * TOKEN_TTL (access-token lifetime in seconds, default 3600), LOCAL_MODE (set to serve the app in local mode).
+ * TOKEN_TTL (access-token lifetime in seconds, default 3600),
+ * AUTO_INVITE (make an invite for any sign-up that has none, so older tests can create accounts), LOCAL_MODE (set to serve the app in local mode).
  */
 "use strict";
 const http = require("http");
@@ -25,6 +26,7 @@ const TTL = Number(process.env.TOKEN_TTL || 3600);
 const ANON_KEY = "test-anon-key";
 const ROOT = path.resolve(__dirname, "../..");
 const tokens = new Map();   // access token -> { sub, exp }
+const mail = new Map();     // email -> newest password-reset link
 const refresh = new Map();  // refresh token -> sub
 
 const lit = (v) => { const tag = "$q" + crypto.randomBytes(4).toString("hex") + "$"; return `${tag}${String(v)}${tag}`; };
@@ -115,13 +117,18 @@ async function rpc(fn, args, auth) {
   return { status: 200, body: out || "null" };
 }
 
-async function authRoute(pathname, query, body) {
+async function authRoute(pathname, query, body, method, bearer) {
   if (pathname === "/auth/v1/signup") {
     const email = String(body.email || "").toLowerCase(), name = (body.data || {}).name || "";
     if (String(body.password || "").length < 6) return { status: 422, body: JSON.stringify({ error_code: "weak_password", msg: "Password should be at least 6 characters." }) };
     const exists = await psql(`select count(*) from auth.users where email = ${lit(email)}`);
     if (exists !== "0") return { status: 422, body: JSON.stringify({ error_code: "user_already_exists", msg: "User already registered" }) };
-    const id = await psql(`insert into auth.users (email, encrypted_password, raw_user_meta_data) values (${lit(email)}, ${lit(pwHash(body.password))}, ${lit(JSON.stringify({ name }))}::jsonb) returning id`);
+    const meta = { ...(body.data || {}), name };
+    if (!meta.invite && process.env.AUTO_INVITE) meta.invite = await psql("select public.new_invite('test', false)");
+    let id;
+    // Supabase reports a refused sign-up trigger as a general 500, so the mock does too.
+    try { id = await psql(`insert into auth.users (email, encrypted_password, raw_user_meta_data) values (${lit(email)}, ${lit(pwHash(body.password))}, ${lit(JSON.stringify(meta))}::jsonb) returning id`); }
+    catch (e) { return { status: 500, body: JSON.stringify({ error_code: "unexpected_failure", msg: "Database error saving new user" }) }; }
     return { status: 200, body: JSON.stringify(session(id, email, name)) };
   }
   if (pathname === "/auth/v1/token" && query.get("grant_type") === "password") {
@@ -138,6 +145,19 @@ async function authRoute(pathname, query, body) {
     return { status: 200, body: JSON.stringify(session(r.sub, r.email, r.name)) };
   }
   if (pathname === "/auth/v1/logout") return { status: 204 };
+  if (pathname === "/auth/v1/recover") {
+    // The "email": tests read the link from /__mail. Unknown addresses get the same answer, like Supabase.
+    const email = String(body.email || "").toLowerCase();
+    const row = await psql(`select json_build_object('id', id, 'name', raw_user_meta_data->>'name') from auth.users where email = ${lit(email)}`);
+    if (row) { const u = JSON.parse(row), s = session(u.id, email, u.name); mail.set(email, `${query.get("redirect_to")}#access_token=${s.access_token}&expires_in=${TTL}&refresh_token=${s.refresh_token}&token_type=bearer&type=recovery`); }
+    return { status: 200, body: "{}" };
+  }
+  if (pathname === "/auth/v1/user" && method === "PUT") {
+    const t = tokens.get(bearer);
+    if (!t || t.exp < Date.now()) return { status: 401, body: JSON.stringify({ msg: "invalid JWT" }) };
+    await psql(`update auth.users set encrypted_password = ${lit(pwHash(body.password))} where id = ${lit(t.sub)}`);
+    return { status: 200, body: JSON.stringify({ id: t.sub }) };
+  }
   return { status: 404, body: JSON.stringify({ msg: "not found" }) };
 }
 
@@ -148,12 +168,13 @@ http.createServer(async (req, res) => {
   const send = (status, body, type = "application/json") => { res.writeHead(status, { "Content-Type": type }); res.end(body || ""); };
   try {
     if (u.pathname === "/__stats") { req.resume(); return send(200, JSON.stringify({ tokens: tokens.size })); }
+    if (u.pathname === "/__mail") { req.resume(); return send(200, JSON.stringify({ link: mail.get(u.searchParams.get("email")) || null })); }
     if (u.pathname.startsWith("/auth/") || u.pathname.startsWith("/rest/")) {
       if (req.headers.apikey !== ANON_KEY) return send(401, JSON.stringify({ message: "Invalid API key" }));
       let raw = ""; for await (const c of req) raw += c;
       const body = raw ? JSON.parse(raw) : undefined;
-      if (u.pathname.startsWith("/auth/")) { const r = await authRoute(u.pathname, u.searchParams, body || {}); return send(r.status, r.body); }
       const bearer = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
+      if (u.pathname.startsWith("/auth/")) { const r = await authRoute(u.pathname, u.searchParams, body || {}, req.method, bearer); return send(r.status, r.body); }
       let auth = null;
       if (bearer && bearer !== ANON_KEY) {
         const t = tokens.get(bearer);

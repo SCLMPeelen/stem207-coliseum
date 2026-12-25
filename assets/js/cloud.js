@@ -72,8 +72,8 @@
     url: base,
     auth: readAuth,
 
-    async signUp(email, password, name) {
-      const r = await http("POST", "/auth/v1/signup", { body: { email, password, data: { name } } });
+    async signUp(email, password, name, invite) {
+      const r = await http("POST", "/auth/v1/signup", { body: { email, password, data: { name, invite } } });
       if (r && r.access_token) return { session: saveSession(r) };
       return { needsConfirm: true };
     },
@@ -87,6 +87,14 @@
       if (a) { try { await http("POST", "/auth/v1/logout", { token: a.access_token }); } catch (e) { /* already signed out */ } }
     },
     forgetAuth: () => writeAuth(null),
+    /* Password reset. Supabase emails a link back to this page with a short-lived token in the address
+       (main.js reads it); the new password is set with that token. The site's address must be listed in
+       Supabase → Authentication → URL Configuration → Redirect URLs. */
+    async recover(email) {
+      const back = location.origin + location.pathname;
+      await http("POST", `/auth/v1/recover?redirect_to=${encodeURIComponent(back)}`, { body: { email } });
+    },
+    setPassword: (token, password) => http("PUT", "/auth/v1/user", { body: { password }, token }),
 
     /* PostgREST call as the signed-in educator. `path` is like "/classes?id=eq.cls_1". */
     async rest(method, path, body, prefer) {
