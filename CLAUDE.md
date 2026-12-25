@@ -1,7 +1,7 @@
 # STEM 207: working notes for Claude
 
 STEM learning site for grades 2–12 (the header and sign-in page say K–12 at Luke's request; there are no K–1 activities yet), branded **STEM 207** (Maine theme), co-branded with STEM Coliseum. Mission, exact wording: **"Keep the humanity in technology."**
-**This is STEM Coliseum's copy** (`SCLMPeelen/stem207-coliseum`), not live yet. The original is https://mattjones1.github.io/stem_207/ by Matt Jones; never push there or use its database. Publishing is off until `docs/coliseum.md` is done.
+**This is STEM Coliseum's copy** (`SCLMPeelen/stem207-coliseum`), online for testing at https://sclmpeelen.github.io/stem207-coliseum/ (no real students yet; the repo is public). The original is https://mattjones1.github.io/stem_207/ by Matt Jones; never push there or use its database. Every push to `main` publishes once the tests pass. Finish `docs/coliseum.md` before real students use it.
 
 ## Rules that always apply
 - **The site is free.** A paid version is shelved on the `paid-site` branch (tag `paid-shelved-2026-10`). Don't bring paid code (access, tiers, locks, pricing, families) to `main` unless the user asks to resume it.

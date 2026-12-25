@@ -10,7 +10,8 @@ What this copy adds to Matt Jones's STEM 207, and how to turn it on. Read before
 5. **Email links.** Supabase → Authentication → URL Configuration: set the Site URL and add the site's address to Redirect URLs, or password resets won't come back here. Supabase's built-in email is for testing; set up your own SMTP before real use.
 6. **Nightly cleanup.** Turn on `pg_cron` (Database → Extensions), then run `supabase/update-14-coliseum.sql` again. Without it, the 12-month rule on the privacy page isn't kept.
 7. **Privacy.** Have the privacy page (`SE.views.privacy`) and COPPA, FERPA, and Maine student-data rules reviewed. Then set `privacyEmail` and `privacyReviewed: true` in `config.js`.
-8. **Publish.** See `.github/workflows/publish.yml`. It's off until the `PUBLISH` variable is `true`.
+8. **Publish.** On since December 25, 2026, for testing: `PUBLISH` is `true`, and `main` goes to https://sclmpeelen.github.io/stem207-coliseum/ after every test passes.
+9. **Open it up.** After steps 1, 5, 6, and 7, remove the `noindex` line in `index.html` so search engines can list the site.
 
 ## What's different
 - **Class codes:** a word plus 5 random characters. The server pauses a connection after 40 wrong codes in 10 minutes. **New class code** on the class page replaces one.
