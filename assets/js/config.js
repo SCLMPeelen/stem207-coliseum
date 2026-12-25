@@ -17,7 +17,7 @@
  * Donations go to STEM 207, LLC. They aren't tax-deductible, so the card never says they are.
  */
 window.STEM207_CONFIG = {
-  supabaseUrl: "https://gzmmenzdonuwxupnkboj.supabase.co",
-  supabaseKey: "sb_publishable_91YKNxlcZmoP7q0uGkjkPA_hDDIcBbu",  // publishable key: safe to share
+  supabaseUrl: "",
+  supabaseKey: "",  // empty = local mode; add STEM Coliseum's own project here, never the original site's
   donate: { venmo: "", qr: "assets/img/donate-venmo.png" }
 };
