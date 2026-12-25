@@ -7,7 +7,7 @@
  * Step: { id, kind: "mission", activityId, required, note }
  *   note   what students see next to the activity (optional). Each activity's own reflection is the
  *          deliverable, checked with Pass / Try again, so steps carry no separate evidence or synthesis.
- * group: "course" marks a multi-session course (Moxie); "workshop" marks a packaged STEM 207 workshop. Both can carry workshop: { format, sessions: [{ title, steps: [step numbers] }] };
+ * group: "course" marks a multi-session course (Harbor Circuits); "workshop" marks a packaged STEM 207 workshop. Both can carry workshop: { format, sessions: [{ title, steps: [step numbers] }] };
  * future: [text] names content that isn't ready yet (shown as text, never as a step).
  * reviewed: true once an educator approved the wording (October 21, 2026). Maine Coast Explorers' notes
  * come from the brief's table; Coding Foundations is built from STEM.pathway; the AI route isn't reviewed.
@@ -24,17 +24,31 @@ window.STEM = window.STEM || {};
   const ids = (t) => { t.steps = t.steps.filter(Boolean); t.steps.forEach((s, i) => { s.id = `${t.id}-s${i + 1}`; }); return t; };
 
   STEM.pathwayTemplates = [
-    // ───── Moxie: the 16-session ESP32 course (pilot). Each step is one session sheet; the units are the sessions groups.
+    // ───── Harbor Circuits: the 16-session ESP32 course (pilot). Each step is one session sheet; the units are the sessions groups.
     ids({
       id: "tpl-moxie", group: "course", reviewed: false,
-      title: "Moxie: ESP32 Physical Computing",
+      title: "Harbor Circuits: ESP32 Physical Computing",
       essentialQuestion: "What could we build that helps someone?",
       goal: "Start with a blinking light and finish with a working device, built with a partner, that solves a real problem for someone.",
-      audience: { grades: [], minutes: null, equipment: [], prior: "No experience needed. Students work in partner teams the teacher sets on the Moxie teacher page." },
+      audience: { grades: [], minutes: null, equipment: [], prior: "No experience needed. Students work in partner teams the teacher sets on the Harbor Circuits teacher page." },
       workshop: { format: "16 sessions in 4 units (session length set by the pilot)", sessions: [
         { title: "Unit 1: Outputs", steps: [1, 2, 3, 4] }, { title: "Unit 2: Inputs & Decisions", steps: [5, 6, 7, 8] },
         { title: "Unit 3: Displays, Time, Sensors & Motion", steps: [9, 10, 11, 12] }, { title: "Unit 4: Capstone", steps: [13, 14, 15, 16] }] },
       steps: Array.from({ length: 16 }, (_, i) => m(`moxie-${String(i + 1).padStart(2, "0")}`, { label: `Session ${i + 1}` }))
+    }),
+    // ───── STEM Coliseum's own programs (pilot activities in coliseum.js: students see them only through this plan).
+    ids({
+      id: "tpl-coliseum-robotics", group: "course", reviewed: false,
+      title: "STEM Coliseum Robotics",
+      essentialQuestion: "How do robot teams plan, build, and tune a machine that works?",
+      goal: "Plan, calculate, code, and design the way a robotics team does, from a virtual robot to real CAD.",
+      audience: { grades: ["6-8", "9-12"], minutes: null, equipment: [], prior: "Some coding helps. The last two activities are for grades 9–12." },
+      workshop: { format: "6 activities, 45 to 90 minutes each (pilot: not taught yet)", sessions: [
+        { title: "Code and drive", steps: [1, 2] }, { title: "Plan and decide", steps: [3, 4] }, { title: "Grades 9–12", steps: [5, 6] }] },
+      steps: [
+        m("col-vex-grid"), m("col-xrp-square"), m("col-drone-plan"), m("col-combat-weight"),
+        m("col-gear-ratio", { required: false }), m("col-onshape-plate", { required: false })
+      ]
     }),
     // ───── STEM 207 workshops: packaged plans for a workshop day or series (proposed, not yet reviewed).
     // workshop.sessions group the steps; future names content that isn't ready yet (text only, never a step).
@@ -64,7 +78,7 @@ window.STEM = window.STEM || {};
       audience: { grades: ["4-5", "6-8"], minutes: null, equipment: [], prior: "No coding experience needed." },
       workshop: { format: "Two sessions of about 90 minutes", sessions: [
         { title: "Machines that follow rules", steps: [1, 2, 3] }, { title: "Machines that decide and learn", steps: [4, 5, 6] }] },
-      future: ["Next step: the Moxie course (in pilot), where partners build a working ESP32 device that helps someone."],
+      future: ["Next step: the Harbor Circuits course (in pilot), where partners build a working ESP32 device that helps someone."],
       steps: [
         m("lab-robot-chef", { label: "Session 1", bridge: "Robots do exactly what you say. Find the bugs." }),
         m("sense-think-act", { label: "Session 1", bridge: "Be the robot: sense, think, act." }),

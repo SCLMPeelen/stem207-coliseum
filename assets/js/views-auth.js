@@ -33,7 +33,7 @@
   SE.views.signin = function () {
     app().innerHTML = shell(`
       <div class="auth__brand">
-        <h1 tabindex="-1" class="auth__name"><span class="auth__logo">${SE.brandLogo(64)}</span>Maine's STEM explorer for grades 2–8</h1>
+        <h1 tabindex="-1" class="auth__name"><span class="auth__logo">${SE.brandLogo(64)}</span>Maine's STEM explorer for grades 2–12</h1>
         <p>From the coast to the County, big ideas start with curious minds. Who's exploring today?</p>
       </div>
       <div class="doors">
@@ -48,7 +48,7 @@
           <span>See your class dashboard and student progress.</span>
         </a>
       </div>
-      <p class="auth__alt"><a href="#/signup">Create an educator account</a></p>
+      <p class="auth__alt"><a href="#/signup">Create an educator account</a> · <a href="#/privacy">Privacy</a></p>
       ${prototypeNote}`, true);
   };
 

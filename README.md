@@ -2,7 +2,7 @@
 
 # STEM 207
 
-**Live site:** https://mattjones1.github.io/stem_207/
+**STEM Coliseum's copy** of STEM 207, made by Matt Jones (original: https://mattjones1.github.io/stem_207/). Not live yet: see [`docs/coliseum.md`](docs/coliseum.md).
 
 **Maine's STEM explorer for grades 2–8.** Teachers and students choose a category, find an activity that fits their time and equipment, read it, and launch it. The content is rooted in Maine: lobster boats and tide pools, the North Woods and Katahdin, sugarhouses, nor'easters, and fall fairs.
 
@@ -60,7 +60,7 @@ A **Learning Plan** is an ordered set of activities from any category, assigned 
 - **Or start from a template** (`assets/js/data/templates.js`). "Use this template" makes the educator's own copy; the template never changes.
   - **STEM 207 workshops** (proposed, review before teaching), each with a workshop format and sessions:
     - **Maine Tech Sampler**: grades 4–5, a half day, one activity from each category, plus an optional 3D-printed buoy charm.
-    - **Robots & Smart Machines**: grades 4–8, two 90-minute sessions, from rules to learning machines. Moxie comes later.
+    - **Robots & Smart Machines**: grades 4–8, two 90-minute sessions, from rules to learning machines. Harbor Circuits comes later.
     - **Coast to Katahdin Explorers**: grades 2–5, four 45-minute sessions, plus an optional 3D-printed trail marker.
   - **Classroom templates:** Maine Coast Explorers, How Machines Make Decisions, From Instructions to Invention, AI Learning Route (proposed), and Coding Foundations (the seven coding stages).
 - **Edit** the title, goal, grades, and the activities. Each activity is required or optional and can have a note to students. Reorder with Move up and Move down (keyboard) or by dragging. Changes save automatically.
@@ -73,9 +73,9 @@ A **Learning Plan** is an ordered set of activities from any category, assigned 
 - **Old single assignments.** A class that still has activities assigned one at a time gets a banner on Learning Plans that moves them into one plan.
 - In cloud mode, plans need `supabase/update-6-pathways.sql` (each educator sees only their own, and given versions can't be edited) and `supabase/update-10-plan-status.sql` (students can tell current plans from finished ones).
 
-## Moxie: a physical computing pathway (pilot)
+## Harbor Circuits: a physical computing pathway (pilot)
 
-**Moxie: Code it. Build it. Make it matter.** Moxie is 16 ESP32 sessions in four units: Outputs; Inputs & Decisions; Displays, Time, Sensors & Motion; and a Capstone where partners build a device that helps someone. It belongs to Engineering & Robotics.
+**Harbor Circuits: Code it. Build it. Make it matter.** Harbor Circuits is 16 ESP32 sessions in four units: Outputs; Inputs & Decisions; Displays, Time, Sensors & Motion; and a Capstone where partners build a device that helps someone. It belongs to Engineering & Robotics.
 
 **The course material is the 16 student sheets, on screen.** Each session page follows its paper sheet, section by section and with the same headings:
 - Name, Partner, and Kit #;
@@ -101,9 +101,9 @@ A **Learning Plan** is an ordered set of activities from any category, assigned 
 - the plan, wiring, design, subsystem, card, and pitch sign-offs;
 - rubric feedback per dimension (no scores).
 
-In Checks, a Moxie answer comes with the student's filled-in code and checklist.
+In Checks, a Harbor Circuits answer comes with the student's filled-in code and checklist.
 
-**How it reaches students.** The sessions are in **pilot**. Assign the **Moxie: ESP32 Physical Computing** Learning Plan template (16 sessions in 4 units) to a class, and its students see the sessions. Grades and minutes per session stay "pending a pilot".
+**How it reaches students.** The sessions are in **pilot**. Assign the **Harbor Circuits: ESP32 Physical Computing** Learning Plan template (16 sessions in 4 units) to a class, and its students see the sessions. Grades and minutes per session stay "pending a pilot".
 
 **Where the content comes from:**
 - `tools/import_moxie_sheets.py` reads the sheets (DOCX) into `assets/js/data/moxie-content.js` and `assets/img/moxie/`. Run it with `--check` to see whether the sheets changed.
@@ -214,7 +214,7 @@ STEM 207 runs in one of two modes, chosen by `assets/js/config.js`:
 ### Set up the free back end (about 10 minutes)
 
 1. Create a free account at [supabase.com](https://supabase.com) and click **New project**. Pick a region near Maine (for example US East) and save the database password somewhere safe.
-2. In the project, open **SQL Editor → New query**, paste all of [`supabase/schema.sql`](supabase/schema.sql), and click **Run**. (Already set up before? Run the updates you haven't run yet, in order: [`supabase/update-2-assignments.sql`](supabase/update-2-assignments.sql) for assigned missions, then [`supabase/update-3-class-messages.sql`](supabase/update-3-class-messages.sql) for class messages and assignment instructions, then [`supabase/update-4-class-journey.sql`](supabase/update-4-class-journey.sql) so students see the whole class's journey, then [`supabase/update-5-moxie-teams.sql`](supabase/update-5-moxie-teams.sql) for Moxie partner teams, then [`supabase/update-6-pathways.sql`](supabase/update-6-pathways.sql) for educator pathways, then [`supabase/update-7-pathway-teams.sql`](supabase/update-7-pathway-teams.sql) so partners share pathway team artifacts, then [`supabase/update-8-class-journey-passes.sql`](supabase/update-8-class-journey-passes.sql) so class points come from teacher passes, then [`supabase/update-9-classes.sql`](supabase/update-9-classes.sql) to archive classes, then [`supabase/update-10-plan-status.sql`](supabase/update-10-plan-status.sql) so students can tell current Learning Plans from finished ones, then [`supabase/update-11-teacher-only-events.sql`](supabase/update-11-teacher-only-events.sql) so only teachers can pass work, then [`supabase/update-12-moxie-feedback.sql`](supabase/update-12-moxie-feedback.sql) for Moxie feedback cards between teams.) It creates the tables, the security rules, and the student sign-in functions. Running it again is safe.
+2. In the project, open **SQL Editor → New query**, paste all of [`supabase/schema.sql`](supabase/schema.sql), and click **Run**. (Already set up before? Run the updates you haven't run yet, in order: [`supabase/update-2-assignments.sql`](supabase/update-2-assignments.sql) for assigned missions, then [`supabase/update-3-class-messages.sql`](supabase/update-3-class-messages.sql) for class messages and assignment instructions, then [`supabase/update-4-class-journey.sql`](supabase/update-4-class-journey.sql) so students see the whole class's journey, then [`supabase/update-5-moxie-teams.sql`](supabase/update-5-moxie-teams.sql) for Harbor Circuits partner teams, then [`supabase/update-6-pathways.sql`](supabase/update-6-pathways.sql) for educator pathways, then [`supabase/update-7-pathway-teams.sql`](supabase/update-7-pathway-teams.sql) so partners share pathway team artifacts, then [`supabase/update-8-class-journey-passes.sql`](supabase/update-8-class-journey-passes.sql) so class points come from teacher passes, then [`supabase/update-9-classes.sql`](supabase/update-9-classes.sql) to archive classes, then [`supabase/update-10-plan-status.sql`](supabase/update-10-plan-status.sql) so students can tell current Learning Plans from finished ones, then [`supabase/update-11-teacher-only-events.sql`](supabase/update-11-teacher-only-events.sql) so only teachers can pass work, then [`supabase/update-12-moxie-feedback.sql`](supabase/update-12-moxie-feedback.sql) for Harbor Circuits feedback cards between teams.) It creates the tables, the security rules, and the student sign-in functions. Running it again is safe.
 3. Open **Authentication → Sign In / Providers → Email** and turn off **Confirm email** while you're prototyping, so new educator accounts work right away. (If you leave it on, teachers must click the link in a confirmation email first. In that case, set **Authentication → URL Configuration → Site URL** to wherever your site lives.)
 4. Open **Project Settings → API Keys**. Copy the **Project URL** and the **publishable** key (older projects call it the **anon public** key) into `assets/js/config.js`. Never use a secret or `service_role` key here.
 5. Commit and push. GitHub Pages serves the site with the back end on. To make the one-file version use it too, run `python tools/build_single_file.py` again.
@@ -269,7 +269,7 @@ assets/js/data/areas.js       Exploration areas, levels, grade bands, durations,
 assets/js/data/activities.js  The activity library
 assets/js/data/pathway.js     The seven coding stages and the AI route (data for two templates)
 assets/js/data/templates.js   Learning Plan templates
-assets/js/data/moxie.js       The Moxie pathway: units, kit, capstone, and the 16 session records
+assets/js/data/moxie.js       The Harbor Circuits pathway: units, kit, capstone, and the 16 session records
 assets/js/data/drafts-3d-printing.js  Two remaining 3D Printing placeholders (drafts)
 assets/js/data/deeper.js      Go deeper: stretch challenges and vetted outside links for every activity
 assets/js/data/imported.js    Missions added with tools/import_missions.js (generated)
@@ -284,7 +284,7 @@ tests/backend/                Supabase stand-in for testing cloud mode on plain 
 assets/js/game.js             Turns the activity log into statuses, XP, rank, patches, and the class journey
 assets/js/art.js              Insignia, patches, star map, class goal track
 assets/js/base.js             Student avatars, the "My harbor" scene, and gear/harbor unlocks
-assets/js/views-*.js          Activities, student (Home, Me), sign-in, educator, Learning Plans, and Moxie views
+assets/js/views-*.js          Activities, student (Home, Me), sign-in, educator, Learning Plans, and Harbor Circuits views
 assets/js/main.js             Router and header
 ```
 
@@ -366,17 +366,17 @@ STEM 207 is free. Grown-ups (educators on the Dashboard, and the footer link) se
 1. In `assets/js/config.js`, set `donate.venmo` to your Venmo Business username (without the @).
 2. Save the QR from the Venmo app as `assets/img/donate-venmo.png`.
 
-Until then the card shows a "QR coming soon" placeholder. Donations go to STEM 207, LLC and aren't tax-deductible. The paid version is shelved on the `paid-site` branch for later.
+Until then the card shows a "QR coming soon" placeholder. Decide with the board who receives donations before turning this on. The paid version is shelved on the `paid-site` branch for later.
 
 ## Brand
 
-STEM 207, LLC is a program offered exclusively through **STEM Coliseum and Learning Center**, its parent company, and the site is co-branded. A white brand row at the top of every page shows the STEM 207 logo "powered by" a large STEM Coliseum logo, which links to the [STEM Coliseum and Learning Center website](https://stem-coliseum.odoo.com/). The footer carries the STEM Coliseum and Learning Center logo and the relationship, and the sign-in card and printable certificates show the parent logo too. The site uses STEM Coliseum's palette (Dark Teal `#012d2b`, Teal `#03968f`, Green 2 `#94c93d`) and fonts (Montserrat headings, Open Sans body). The STEM 207 wordmark keeps its drawing (the pine in the M, Maine in the 0), recolored to Dark Teal and Green 2. Rules for both brands are in [`brand/BRAND.md`](brand/BRAND.md); the parent brand guide and logo files are in [`brand/coliseum/`](brand/coliseum/). The STEM 207 mission is **Keep the humanity in technology.**
+STEM 207 is a program of **STEM Coliseum and Learning Center**, and the site is co-branded. A white brand row at the top of every page shows the STEM 207 logo "powered by" a large STEM Coliseum logo, which links to the [STEM Coliseum and Learning Center website](https://stem-coliseum.odoo.com/). The footer carries the STEM Coliseum and Learning Center logo and the relationship, and the sign-in card and printable certificates show the parent logo too. The site uses STEM Coliseum's palette (Dark Teal `#012d2b`, Teal `#03968f`, Green 2 `#94c93d`) and fonts (Montserrat headings, Open Sans body). The STEM 207 wordmark keeps its drawing (the pine in the M, Maine in the 0), recolored to Dark Teal and Green 2. Rules for both brands are in [`brand/BRAND.md`](brand/BRAND.md); the parent brand guide and logo files are in [`brand/coliseum/`](brand/coliseum/). The STEM 207 mission is **Keep the humanity in technology.**
 
 ## Chromebooks
 The target device is a school Chromebook (1366×768 at 100%, about 1366×650 of page). On short screens the brand row and page tops are compact, every lab shows its stage and Run button without scrolling, and the student activity page has a bar that jumps to the steps and to "Show what you know". Test: `python3 tests/site/test_chromebook.py`.
 
 - **School web filters:** [`planning/CHROMEBOOK_IT_ALLOWLIST.md`](planning/CHROMEBOOK_IT_ALLOWLIST.md) lists every outside domain. Regenerate it with `node tools/list_domains.js --write`.
-- **Moxie:** ESP32 uploads don't work from ChromeOS's Arduino Cloud Editor. Students copy or download their code, and the teacher uploads from a class laptop until the school's setup is tested ([validation item 16](planning/MOXIE_VALIDATION.md)).
+- **Harbor Circuits:** ESP32 uploads don't work from ChromeOS's Arduino Cloud Editor. Students copy or download their code, and the teacher uploads from a class laptop until the school's setup is tested ([validation item 16](planning/MOXIE_VALIDATION.md)).
 
 ## Accessibility
 

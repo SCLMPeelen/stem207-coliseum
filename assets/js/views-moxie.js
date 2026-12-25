@@ -1,10 +1,10 @@
 /*
- * STEM 207 — Moxie, a physical computing pathway (data in assets/js/data/moxie.js).
+ * STEM 207 — Harbor Circuits, a physical computing pathway (data in assets/js/data/moxie.js).
  *
  *   #/moxie                 overview: promise, four units, final project, kit, partners
  *   #/moxie/teach           educators: preparation, sessions and assigning, partner teams,
  *                           capstone review (gates, rubric feedback), versions
- *   #/activity/moxie-NN     a session page (the activity view hands Moxie sessions to this file)
+ *   #/activity/moxie-NN     a session page (the activity view hands Harbor Circuits sessions to this file)
  *
  * Work is saved as moxie_* events. Partners share one copy of the capstone work
  * (SE.store.TEAM_TYPES); explanations, plans, and reflections stay individual.
@@ -171,7 +171,7 @@
       moxie_design: ["target", `${who}saved a capstone design`], moxie_codecheck: ["check", `${who}updated the capstone code checklist`],
       moxie_buglog: ["tools", `${who}added to the capstone build log`], moxie_test: ["flask", `${who}recorded a capstone test result`],
       moxie_feedback_got: ["message", `${who}recorded feedback on the capstone`], moxie_improve: ["refresh", `${who}recorded a capstone improvement`],
-      moxie_card: ["flag", `${who}updated the showcase card`], moxie_reflect: ["question", `${who}wrote a Moxie reflection`],
+      moxie_card: ["flag", `${who}updated the showcase card`], moxie_reflect: ["question", `${who}wrote a Harbor Circuits reflection`],
       moxie_code: ["code", `${who}saved their code for ${title}`], moxie_think: ["message", `${who}answered Think about it for ${title}`],
       moxie_checklist: ["list", `${who}updated a checklist for ${title}`], moxie_kit: ["box", `${who}set their kit number`],
       moxie_standup: ["users", `${who}wrote a stand-up`], moxie_subsystem: ["list", `${who}updated the subsystem checklist`],
@@ -207,10 +207,10 @@
     else if (msg) SE.toast(msg);
   }
 
-  /* Moxie isn't open to this person yet: say so (students wait for their teacher; others see who it's for). */
+  /* Harbor Circuits isn't open to this person yet: say so (students wait for their teacher; others see who it's for). */
   const closed = (user) => SE.views.notOpen(isStu(user)
-    ? { title: "Moxie isn't open yet", text: "Your teacher will open Moxie for your class.", href: "#/activities", label: "See other activities" }
-    : { title: "Moxie: build with an ESP32", text: "Moxie is a 16-session course where students wire and code a real microcontroller. Teachers can sign in to see it.", href: "#/signin/educator", label: "Educator sign in" });
+    ? { title: "Harbor Circuits isn't open yet", text: "Your teacher will open Harbor Circuits for your class.", href: "#/activities", label: "See other activities" }
+    : { title: "Harbor Circuits: build with an ESP32", text: "Harbor Circuits is a 16-session course where students wire and code a real microcontroller. Teachers can sign in to see it.", href: "#/signin/educator", label: "Educator sign in" });
   SE.moxieClosed = closed;
 
   /* ───────── Overview: #/moxie ───────── */
@@ -240,11 +240,11 @@
           <p class="mx-tagline">${esc(M.tagline)}</p>
           <p class="page-top__lede">${esc(M.intro)}</p>
           ${next ? `<a class="btn btn--launch" href="#/activity/${next.id}">${icon(statusOf(prof, next).state === "none" ? "rocket" : "arrowRight")}${statusOf(prof, next).state === "none" ? "Start" : "Continue"}: ${esc(next.title)}</a>` : ""}
-          ${isEdu(user) ? `<a class="btn btn--primary" href="#/moxie/teach">${icon("clipboard")}Teach Moxie: prep, teams, and review</a>` : ""}
+          ${isEdu(user) ? `<a class="btn btn--primary" href="#/moxie/teach">${icon("clipboard")}Teach Harbor Circuits: prep, teams, and review</a>` : ""}
         </div>
       </section>
       <div class="wrap section">
-        ${isEdu(user) ? pubBanner(M.pub, "the Moxie course") : ""}
+        ${isEdu(user) ? pubBanner(M.pub, "the Harbor Circuits course") : ""}
         <dl class="facts mx-facts">
           <div><dt>Sessions</dt><dd>16, in 4 units</dd></div>
           <div><dt>Grades</dt><dd>${esc(M.pending.grades.replace(/^Grade range: /, ""))}</dd></div>
@@ -319,10 +319,10 @@
     app().innerHTML = `
       <section class="page-top">
         <div class="wrap page-top__inner">
-          <div class="backbar">${SE.backLink("#/moxie", "Moxie")}
-            <nav class="crumbs" aria-label="Breadcrumb"><a href="#/moxie">Moxie</a> / Unit ${u.n}: ${esc(u.title)} / <span aria-current="page">${esc(a.title)}</span></nav></div>
+          <div class="backbar">${SE.backLink("#/moxie", "Harbor Circuits")}
+            <nav class="crumbs" aria-label="Breadcrumb"><a href="#/moxie">Harbor Circuits</a> / Unit ${u.n}: ${esc(u.title)} / <span aria-current="page">${esc(a.title)}</span></nav></div>
           <div class="page-top__head"><span class="icon-badge">${icon("gear")}</span>
-            <div><span class="eyebrow">Moxie · ${num(a)} of 16 · Unit ${u.n}: ${esc(u.title)}</span><h1 tabindex="-1">${esc(a.title)}</h1></div></div>
+            <div><span class="eyebrow">Harbor Circuits · ${num(a)} of 16 · Unit ${u.n}: ${esc(u.title)}</span><h1 tabindex="-1">${esc(a.title)}</h1></div></div>
           ${a.moxie.based ? `<p class="mx-based">${esc(a.moxie.based)}</p>` : ""}
           <div class="page-top__tags">
             ${st ? `<span class="chip chip--done-dark">${esc(st.label)}</span>` : ""}
@@ -363,7 +363,7 @@
           <div class="block launch-mini">
             <h2>At a glance</h2>
             <dl class="facts">
-              <div><dt>Course</dt><dd><a href="#/moxie">Moxie</a>, ${num(a)} of 16</dd></div>
+              <div><dt>Course</dt><dd><a href="#/moxie">Harbor Circuits</a>, ${num(a)} of 16</dd></div>
               <div><dt>Unit</dt><dd>${u.n}: ${esc(u.title)}</dd></div>
               <div><dt>Grades</dt><dd>${a.grades.length ? SE.gradesText(a.grades) : "Pending a pilot"}</dd></div>
               <div><dt>Time</dt><dd>${a.duration || a.time ? SE.timeText(a) : "Pending a pilot"}</dd></div>
@@ -874,7 +874,7 @@
     if (refresh) refresh.addEventListener("click", async () => { refresh.disabled = true; await SE.store.refreshTeam(); rerender("mx-refresh", ""); SE.toast("Up to date with your partner's work"); });
   }
 
-  /* What a teacher sees with a Moxie answer in Checks: the student's code blanks, Think about it, and checklists. */
+  /* What a teacher sees with a Harbor Circuits answer in Checks: the student's code blanks, Think about it, and checklists. */
   SE.moxie.checkDetails = function (studentId, a) {
     const evs = work(studentId);
     const code = latestFor(evs, "moxie_code", a);
@@ -917,20 +917,20 @@
     const inTeam = new Set(teams.flatMap((t) => t.studentIds));
     const name = (id) => esc((SE.store.studentById(id) || {}).displayName || "Removed student");
     const counts = sessions().reduce((m, s) => ((m[s.pub] = (m[s.pub] || 0) + 1), m), {});
-    // Review groups: each team, then each student with Moxie work who isn't on a team.
+    // Review groups: each team, then each student with Harbor Circuits work who isn't on a team.
     const groups = teams.map((t) => ({ key: t.id, ids: t.studentIds, label: t.studentIds.map(name).join(" & ") }))
       .concat(students.filter((s) => !inTeam.has(s.id) && SE.store.eventsFor(s.id).some((e) => /^moxie_/.test(e.type))).map((s) => ({ key: s.id, ids: [s.id], label: esc(s.displayName) })));
 
     app().innerHTML = `
       <section class="page-top page-top--teach">
         <div class="wrap page-top__inner">
-          <div class="backbar">${SE.backLink("#/moxie", "Moxie overview")}</div>
+          <div class="backbar">${SE.backLink("#/moxie", "Harbor Circuits overview")}</div>
           <div class="page-top__head"><span class="icon-badge">${icon("clipboard")}</span>
-            <div><span class="eyebrow">Moxie · For educators</span><h1 tabindex="-1">Teach Moxie</h1></div></div>
+            <div><span class="eyebrow">Harbor Circuits · For educators</span><h1 tabindex="-1">Teach Harbor Circuits</h1></div></div>
           <p class="page-top__lede">Prepare the kit, pair students, and review the capstone. Sessions: ${Object.entries(counts).map(([p, n]) => `${n} ${esc(PUB[p].toLowerCase())}`).join(", ")}.</p>
         </div>
       </section>
-      <div class="wrap section">${pubBanner(M.pub, "the Moxie course")}</div>
+      <div class="wrap section">${pubBanner(M.pub, "the Harbor Circuits course")}</div>
 
       <section class="wrap section" aria-labelledby="mx-prep">
         <div class="section__head"><div><span class="eyebrow">Before you teach</span><h2 id="mx-prep">Preparation</h2></div></div>
@@ -942,7 +942,7 @@
             <h3>Chromebooks</h3>
             <p>Uploading to an ESP32 needs the Arduino IDE on Windows, macOS, or Linux. On ChromeOS, Arduino's Cloud Editor lists only Arduino-brand boards, and the IDE runs only if your IT team turns on Linux. Until you've tested your own setup (validation item 16), use an <strong>upload station</strong>: students fill in their code on their Chromebooks, then use Copy my code or Download .ino, and you upload from one class laptop.</p>
             <h3>Teacher kit</h3>
-            <p>The student sheets are on each session page (Print this sheet makes a paper copy). Answer sketches and solutions are in the private Moxie teacher kit, not on this site.</p>
+            <p>The student sheets are on each session page (Print this sheet makes a paper copy). Answer sketches and solutions are in the private Harbor Circuits teacher kit, not on this site.</p>
           </div>
           <div class="block">
             <h3>Kit checklist (per pair)</h3>
@@ -957,7 +957,7 @@
         <div class="section__head"><div><span class="eyebrow">16 sessions</span><h2 id="mx-sessions">Sessions and evidence</h2></div>
           ${classes.length > 1 && cls ? `<p class="muted">Assigning to ${esc(cls.name)}. Switch classes on the educator dashboard.</p>` : ""}</div>
         <div class="table-wrap"><table class="roster mx-table">
-          <caption class="visually-hidden">Moxie sessions, their state, and the evidence to look for</caption>
+          <caption class="visually-hidden">Harbor Circuits sessions, their state, and the evidence to look for</caption>
           <thead><tr><th scope="col">Session</th><th scope="col">State</th><th scope="col">Evidence to look for</th><th scope="col">Teacher checks</th>${cls ? `<th scope="col">${esc(cls.name)}</th>` : ""}</tr></thead>
           <tbody>${sessions().map((s) => {
             return `<tr><th scope="row"><a href="#/activity/${s.id}">${s.moxie.session}. ${esc(s.title)}</a><small>Unit ${s.moxie.unit} · v${esc(s.version)}</small></th>
@@ -996,7 +996,7 @@
 
       <section class="wrap section" aria-labelledby="mx-review">
         <div class="section__head"><div><span class="eyebrow">Gates, capstone, and feedback</span><h2 id="mx-review">Review</h2></div></div>
-        ${groups.length ? groups.map((g) => reviewCard(g)).join("") : `<p class="muted">No Moxie work in this class yet.</p>`}
+        ${groups.length ? groups.map((g) => reviewCard(g)).join("") : `<p class="muted">No Harbor Circuits work in this class yet.</p>`}
       </section>` : `<p class="wrap muted">Create a class on the educator dashboard to pair students and review work.</p>`}`;
     bindTeach(user, cls);
   };
@@ -1006,7 +1006,7 @@
     if (!students.length) return `<p class="muted">No students in this class yet.</p>`;
     const SHORT = { confirmed: ["✓", "Passed"], submitted: ["•", "Sent"], tryagain: ["↻", "Try again"], started: ["…", "In progress"] };
     return `<div class="table-wrap"><table class="roster mx-grid">
-      <caption class="visually-hidden">Moxie checkoffs by student and session</caption>
+      <caption class="visually-hidden">Harbor Circuits checkoffs by student and session</caption>
       <thead><tr><th scope="col">Student</th>${sessions().map((s) => `<th scope="col"><abbr title="${esc(s.title)}">${s.moxie.session}</abbr></th>`).join("")}</tr></thead>
       <tbody>${students.map((st) => {
         const prof = SE.game.profile(st.id), evs = work(st.id);

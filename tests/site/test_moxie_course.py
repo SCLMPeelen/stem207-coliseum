@@ -1,5 +1,5 @@
-# Moxie course material: the 16 student sheets as interactive session pages (pilot), in local mode.
-# Covers visibility through the Moxie course template, code blanks (copy and download), checklists, Think about it,
+# Harbor Circuits course material: the 16 student sheets as interactive session pages (pilot), in local mode.
+# Covers visibility through the Harbor Circuits course template, code blanks (copy and download), checklists, Think about it,
 # the teacher's Pass and stretch star, the plan and truth table, the capstone design pin rule, team stand-ups and
 # subsystems, Star/Star/Wish cards between teams, the self-rating, and the paper print view.
 #   LOCAL_MODE=1 PORT=8767 node tests/backend/mock-supabase.js
@@ -51,9 +51,9 @@ async def main():
     # A student sees nothing until the course is assigned.
     await student(pg)
     await go(pg, "#/activity/moxie-01")
-    ok("student: Session 1 isn't open before the course is assigned", "Your teacher will open Moxie" in await pg.inner_text("#app"))
+    ok("student: Session 1 isn't open before the course is assigned", "Your teacher will open Harbor Circuits" in await pg.inner_text("#app"))
     await educator(pg)
-    ok("the Moxie course template has 16 sessions in 4 units", await pg.evaluate("(() => { const t = SE.plans.template('tpl-moxie'); return t.steps.length === 16 && t.workshop.sessions.length === 4; })()"))
+    ok("the Harbor Circuits course template has 16 sessions in 4 units", await pg.evaluate("(() => { const t = SE.plans.template('tpl-moxie'); return t.steps.length === 16 && t.workshop.sessions.length === 4; })()"))
     await go(pg, "#/teach/plans/tpl-moxie")
     await pg.click('[data-use="tpl-moxie"]'); await pg.wait_for_timeout(700)
     pid = pg.url.split("#/teach/plans/")[1].split("/")[0]

@@ -1,6 +1,6 @@
 # STEM 207 brand guide (co-branded with STEM Coliseum)
 
-**STEM Coliseum and Learning Center** is the parent company. **STEM 207, LLC** is a program offered exclusively through STEM Coliseum. The site is co-branded: the STEM 207 logo leads, and STEM Coliseum appears as the parent on every page.
+**STEM Coliseum and Learning Center** is the parent company. **STEM 207** is its program. The site is co-branded: the STEM 207 logo leads, and STEM Coliseum appears as the parent on every page.
 
 Sources: the *STEM 207 Brand Guide v1.0* (October 2026, `brand/STEM207_Brand_Guide.pdf`), adopted as the standard from October 20, 2026, and the *STEM Coliseum Media Brand Guide v1.1* (`brand/coliseum/STEM_Coliseum_Brand_Guide.docx`). These replace earlier directions, including the indigo/lime palette.
 
@@ -15,7 +15,7 @@ Sources: the *STEM 207 Brand Guide v1.0* (October 2026, `brand/STEM207_Brand_Gui
 ## Mission and exact wording
 - Mission: **Keep the humanity in technology.** Use these exact words, with the period.
 - Beside logos: **STEM 207 powered by STEM Coliseum**. In text: **STEM 207, powered by STEM Coliseum**.
-- Formal line: **STEM 207, LLC is a program offered exclusively through STEM Coliseum and Learning Center.**
+- Formal line: **STEM 207 is a program of STEM Coliseum and Learning Center.**
 - STEM Coliseum's tagline is **STEM • SPORT • LEARN**.
 - "STEM207bySCLC" is only the kit's package name, not a public name.
 
@@ -29,7 +29,7 @@ Sources: the *STEM 207 Brand Guide v1.0* (October 2026, `brand/STEM207_Brand_Gui
 | --- | --- |
 | Top of every page | A white brand row: the STEM 207 logo (links home), "powered by", and a large full-color STEM Coliseum logo that links to the STEM Coliseum and Learning Center website, https://stem-coliseum.odoo.com/ (new tab) |
 | Header | The navigation, under the brand row |
-| Footer | The STEM Coliseum and Learning Center logo on a white plate (links to the STEM Coliseum site), "STEM 207, LLC is a program offered exclusively through STEM Coliseum and Learning Center", STEM • SPORT • LEARN, and the STEM 207 mission |
+| Footer | The STEM Coliseum and Learning Center logo on a white plate (links to the STEM Coliseum site), "STEM 207 is a program of STEM Coliseum and Learning Center", STEM • SPORT • LEARN, and the STEM 207 mission |
 | Sign-in card | "Powered by" + the STEM Coliseum logo (links to the STEM Coliseum site) |
 | Certificates | The STEM 207 logo, then "Powered by" + the STEM Coliseum logo |
 

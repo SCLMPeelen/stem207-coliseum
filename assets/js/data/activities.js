@@ -2081,9 +2081,7 @@ window.STEM.activities = [
     "area": "coding",
     "summary": "Rewrite a Scratch custom block as a Python function, then use a loop to draw a turtle pattern. Your first step into typed code.",
     "level": "advanced",
-    "grades": [
-      "6-8"
-    ],
+    "grades": ["6-8"],
     "duration": 45,
     "format": "independent",
     "equipment": [
@@ -4849,10 +4847,7 @@ window.STEM.activities = [
     "pathwayStage": 6,
     "summary": "Steer the lobster boat with real Python. Read it, put scrambled lines in order, fix buggy code, then write your own loops, ifs, and functions.",
     "level": "intermediate",
-    "grades": [
-      "4-5",
-      "6-8"
-    ],
+    "grades": ["4-5", "6-8", "9-12"],
     "duration": 45,
     "format": "independent",
     "equipment": [
@@ -5123,10 +5118,7 @@ window.STEM.activities = [
     "group": "crew-ai",
     "summary": "An AI assistant wrote the code and says it works. Run it, find the bug, prove it with a test, and fix it. (A simulation: no real AI is used.)",
     "level": "intermediate",
-    "grades": [
-      "4-5",
-      "6-8"
-    ],
+    "grades": ["4-5", "6-8", "9-12"],
     "duration": 45,
     "format": "independent",
     "equipment": [
@@ -5258,10 +5250,7 @@ window.STEM.activities = [
     "group": "crew-ai",
     "summary": "Sort made-up AI answers into ones you can check yourself and ones that need an expert, then decide when a person must review an AI's work.",
     "level": "intermediate",
-    "grades": [
-      "4-5",
-      "6-8"
-    ],
+    "grades": ["4-5", "6-8", "9-12"],
     "duration": 30,
     "format": "teacher-led",
     "equipment": [
@@ -5642,10 +5631,7 @@ window.STEM.activities = [
     "group": "crew-cyber",
     "summary": "Crack ciphers, build a strong passphrase, catch phishing messages, and decide what's safe to share. Everything is practice and stays on your device.",
     "level": "intermediate",
-    "grades": [
-      "4-5",
-      "6-8"
-    ],
+    "grades": ["4-5", "6-8", "9-12"],
     "duration": 45,
     "format": "independent",
     "equipment": [
@@ -6219,7 +6205,7 @@ window.STEM.activities = [
     area: "coding",
     summary: "Describe a website in your own words, watch a rule-based builder write it in real HTML and CSS, then learn by changing, extending, and debugging the code.",
     level: "beginner",
-    grades: ["4-5", "6-8"],
+    grades: ["4-5", "6-8", "9-12"],
     duration: 75,
     format: "independent",
     equipment: ["computer"],
@@ -7827,7 +7813,7 @@ window.STEM.activities = [
     area: "3d-printing",
     summary: "Measure a real pencil or cable, design a clip with the right gap, print a quick test, and improve it until it holds.",
     level: "intermediate",
-    grades: ["4-5", "6-8"],
+    grades: ["4-5", "6-8", "9-12"],
     duration: 90,
     time: { prep: 15, core: [80, 90], verified: false },
     format: "collaborative",

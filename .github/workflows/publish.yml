@@ -1,0 +1,45 @@
+# Publishes the site to GitHub Pages, only after every test passes:
+#   main     → the live site
+#   staging  → the test copy, at /test/ (always in local mode: it never touches the real database)
+# OFF until you turn it on: Settings → Secrets and variables → Actions → Variables → PUBLISH = true, and
+# Settings → Pages → Source: GitHub Actions. (Pages on a private repo needs a paid GitHub plan.)
+name: Publish
+on:
+  push:
+    branches: [main, staging]
+permissions:
+  contents: read
+concurrency:
+  group: publish
+jobs:
+  test:
+    if: vars.PUBLISH == 'true'
+    uses: ./.github/workflows/test.yml
+  publish:
+    needs: test
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, path: live }
+      - uses: actions/checkout@v4
+        with: { ref: staging, path: staging }
+        continue-on-error: true
+      - name: Gather the files the site needs
+        run: |
+          mkdir -p site
+          cp -r live/index.html live/assets site/
+          if [ -f staging/index.html ]; then
+            mkdir -p site/test && cp -r staging/index.html staging/assets site/test/
+            echo 'window.STEM207_CONFIG = { supabaseUrl: "", supabaseKey: "" };' > site/test/assets/js/config.js
+            sed -i 's|<title>STEM 207</title>|<title>TEST COPY - STEM 207</title><meta name="robots" content="noindex">|' site/test/index.html
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - id: deploy
+        uses: actions/deploy-pages@v4

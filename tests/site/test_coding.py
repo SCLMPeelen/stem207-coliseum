@@ -44,6 +44,7 @@ async def main():
     await pg.wait_for_timeout(800)
     await go(pg, "#/activity/debug-animation")
     ok("the debrief asks students to explain their build", await pg.locator("#d-explain").count() == 1)
+    await pg.evaluate("document.querySelectorAll('#more-about, .debrief-more').forEach((d) => { d.open = true; })"); 
     await pg.fill("#d-reflect", "I fixed the stop block so the fish swims forever.")
     await pg.fill("#d-explain", "My fish swims back and forth. The worst bug was the stop block. Next I'd add a shark.")
     await pg.click("#debrief-form button[type=submit]"); await pg.wait_for_timeout(500)

@@ -1,6 +1,6 @@
 # Chromebook target: a school Chromebook at 1366x768, 100% scaling, leaves about 1366x650 of page.
 # Checks the short-screen layout (page top, sign-in pictures, Home, every lab's stage and main button),
-# the student activity bar, the Moxie upload note, the IT link, no sideways scroll, and speed at 6x CPU slowdown.
+# the student activity bar, the Harbor Circuits upload note, the IT link, no sideways scroll, and speed at 6x CPU slowdown.
 #   LOCAL_MODE=1 PORT=8767 node tests/backend/mock-supabase.js ; python3 tests/site/test_chromebook.py [url]
 import asyncio, statistics, sys
 from playwright.async_api import async_playwright
@@ -56,29 +56,29 @@ async def main():
       hint = await pg.evaluate("Math.round(document.querySelector('#lab-hint-btn').getBoundingClientRect().bottom)")
       ok(f"lab {l}: Need a hint? on screen", hint <= H, hint)
 
-    # Activity page (student): sections fold after the first visit, and the bar jumps to the debrief.
+    # Activity page (student): background sections wait in one folded section, and the bar jumps to the debrief.
     await go(pg, "#/activity/sort-the-catch")
-    ok("activity: first visit opens What you'll learn", await pg.evaluate("document.querySelector('#s-learn').closest('details').open"))
+    ok("activity: background is folded, even on the first visit", await pg.evaluate("!document.querySelector('#more-about').open && !!document.querySelector('#more-about #s-learn')"))
     ok("activity: action bar is on screen", await pg.locator(".act-bar").count() == 1 and await pg.evaluate("document.querySelector('.act-bar').getBoundingClientRect().bottom") <= H)
     await pg.locator(".act-bar .btn--primary").click(); await pg.wait_for_timeout(1200)   # smooth scroll
     ok("activity: the bar jumps to Show what you know", await pg.evaluate("(() => { const r = document.querySelector('#s-debrief').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; })()") and "#/activity/sort-the-catch" in pg.url)
     await go(pg, "#/activity/sort-the-catch")
-    ok("activity: later visits fold the background sections", await pg.evaluate("['s-learn', 's-before'].every(id => !document.getElementById(id).closest('details').open)"))
+    ok("activity: later visits fold the materials too", await pg.evaluate("!document.querySelector('#more-about').open && !document.getElementById('s-before').closest('details').open"))
 
     student_pages = ["#/", "#/activities", "#/activities/coding", "#/activity/sort-the-catch", "#/plans", "#/base", "#/lab/dance-party/1", "#/lab/field-station/1"]
     for h in student_pages:
       await go(pg, h, 400)
       ok(f"student {h}: no sideways scroll", not await pg.evaluate(SIDEWAYS))
 
-    # Educator: the Dashboard's IT link, the Moxie upload note, and no sideways scroll.
+    # Educator: the Dashboard's IT link, the Harbor Circuits upload note, and no sideways scroll.
     await pg.evaluate("SE.store.signOut && SE.store.signOut()"); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
     await go(pg, "#/signin/educator", 300); await pg.click("#fill-demo"); await pg.click("#edu-form button[type=submit]"); await pg.wait_for_timeout(900)
     await go(pg, "#/teach")
     ok("Dashboard links the IT allowlist", await pg.locator('.dash-cb a[href*="CHROMEBOOK_IT_ALLOWLIST"]').count() == 1)
     await go(pg, "#/activity/moxie-01")
-    ok("Moxie session 1: Chromebook upload note", "On a Chromebook?" in await pg.inner_text("#app"))
+    ok("Harbor Circuits session 1: Chromebook upload note", "On a Chromebook?" in await pg.inner_text("#app"))
     await go(pg, "#/moxie/teach")
-    ok("Moxie teacher page: upload station note", "upload station" in await pg.inner_text("#app"))
+    ok("Harbor Circuits teacher page: upload station note", "upload station" in await pg.inner_text("#app"))
     for h in ["#/teach", "#/teach/classes", "#/teach/checks", "#/plans", "#/moxie", "#/moxie/teach", "#/activity/moxie-01", "#/activity/sort-the-catch"]:
       await go(pg, h, 400)
       ok(f"educator {h}: no sideways scroll", not await pg.evaluate(SIDEWAYS))

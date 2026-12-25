@@ -136,10 +136,10 @@
       const lab = SE.labs.byId(b);
       title = `${lab ? lab.title : "Lab"} · STEM 207`;
     }
-    else if (a === "moxie" && !b) { SE.views.moxie(user); navKey = "activities"; title = "Moxie · STEM 207"; }
+    else if (a === "moxie" && !b) { SE.views.moxie(user); navKey = "activities"; title = "Harbor Circuits · STEM 207"; }
     else if (a === "moxie" && b === "teach") {
       if (user.role !== "educator") { teachersOnly(); return; }
-      SE.views.moxieTeach(user); navKey = "teach"; title = "Teach Moxie · STEM 207";
+      SE.views.moxieTeach(user); navKey = "teach"; title = "Teach Harbor Circuits · STEM 207";
     }
     else { SE.views.notFound(); title = "Page not found · STEM 207"; }
 

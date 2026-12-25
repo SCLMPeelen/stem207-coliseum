@@ -31,7 +31,7 @@ async def local(b):
     await educator(pg, S)
     await go(pg, S + "#/teach/plans")
     ok("Learning Plans is in the top menu", await pg.locator('#site-nav a[href="#/teach/plans"]').count() == 1)
-    ok("15 templates (Moxie course, 5 workshops, 6 classroom, 3 crews), each with Use this template", await pg.locator("[data-use^=tpl-]").count() == 15)
+    ok("16 templates (2 courses, 5 workshops, 6 classroom, 3 crews), each with Use this template", await pg.locator("[data-use^=tpl-]").count() == 16)
     ok("Current / Finished toggle", await pg.locator("[data-mode=current]").count() == 1 and await pg.locator("[data-mode=finished]").count() == 1)
     tpl = await pg.evaluate("JSON.stringify(SE.plans.template('tpl-maine-coast'))")
 
@@ -175,7 +175,7 @@ async def cloud(b):
     S = C; errs = []
     async def signup(ctx, name):
         pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
-        await pg.goto(S + "#/signup"); await pg.wait_for_timeout(400)
+        await pg.goto(S + "#/signup"); await pg.wait_for_timeout(400); await pg.fill("#su-invite", "TEST-INVITE")
         await pg.fill("#su-name", name); await pg.fill("#su-class", f"{name} room"); await pg.fill("#su-email", f"pl{int(time.time()*1000)}@school.org")
         await pg.fill("#su-pw", "harbor207!"); await pg.fill("#su-pw2", "harbor207!"); await pg.click("#su-form button[type=submit]"); await pg.wait_for_timeout(1200)
         return pg

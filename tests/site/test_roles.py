@@ -1,5 +1,5 @@
 # Pages for another role: someone signed out, or a student, who opens a teacher (or student-only) page is sent somewhere useful
-# with a reason, never to the educator sign-in while signed in. Also: teacher notes are for educators only, Moxie
+# with a reason, never to the educator sign-in while signed in. Also: teacher notes are for educators only, Harbor Circuits
 # says why it's closed, blank Learning Plan drafts don't pile up, and every teacher page has its own tab title.
 #   LOCAL_MODE=1 PORT=8767 node tests/backend/mock-supabase.js ; python3 tests/site/test_roles.py [url]
 import asyncio, sys
@@ -38,7 +38,7 @@ async def main():
     ok("student doesn't see teacher notes", await pg.locator(".teacher-notes").count() == 0)
     ok("student doesn't see standards codes", await pg.locator(".facts__std").count() == 0)
     await go(pg, "#/moxie")
-    ok("student at Moxie (not assigned) is told the teacher opens it", "Your teacher will open Moxie" in await pg.inner_text("#app"))
+    ok("student at Harbor Circuits (not assigned) is told the teacher opens it", "Your teacher will open Harbor Circuits" in await pg.inner_text("#app"))
 
     # Educator
     await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
@@ -70,8 +70,8 @@ async def main():
       await go(pg, h, 400); titles[h] = await pg.title()
     ok("teacher pages each have their own tab title", len(set(titles.values())) == len(titles) and not any("Educator dashboard" in t for t in titles.values()), titles)
     await go(pg, "#/teach/plans/tpl-moxie")
-    ok("Moxie template: time pending, never 'null min'", "null" not in await pg.inner_text("#app") and "Time pending" in await pg.inner_text("#app"))
-    ok("Moxie template's title is the page heading", "Moxie" in await pg.inner_text("#app h1"))
+    ok("Harbor Circuits template: time pending, never 'null min'", "null" not in await pg.inner_text("#app") and "Time pending" in await pg.inner_text("#app"))
+    ok("Harbor Circuits template's title is the page heading", "Harbor Circuits" in await pg.inner_text("#app h1"))
 
     ok("no page errors", not errs, errs)
     print(f"\n{sum(R)}/{len(R)} passed"); await b.close()

@@ -1,8 +1,8 @@
-# Moxie: the ESP32 physical computing course
+# Harbor Circuits: the ESP32 physical computing course
 
-Read before any Moxie work.
+Read before any Harbor Circuits work.
 
-## Moxie course (physical computing, pilot)
+## Harbor Circuits course (physical computing, pilot)
 - **Plans:** `planning/MOXIE_PLAN.md`, `MOXIE_AUDIT.md`, and `MOXIE_VALIDATION.md`.
 - **Data:** `assets/js/data/moxie.js` holds `STEM.moxie` and `STEM.moxieSessions` (`moxie-01` … `16`).
 - **Views:** `assets/js/views-moxie.js` (`#/moxie`, `#/moxie/teach`). The activity view hands `a.moxie` records to `SE.views.moxieSession`.

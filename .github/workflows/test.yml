@@ -1,0 +1,29 @@
+# Runs on every push and pull request: the quick set right away, and everything (with a real Postgres for the
+# database rules) before main or staging can be published (publish.yml waits for it).
+name: Tests
+on:
+  push:
+    branches: [main, staging]
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Install the browser
+        run: pip install playwright && playwright install --with-deps chromium
+      - name: Set up the test database
+        run: sudo bash tests/backend/setup-postgres.sh
+      - name: Run every test
+        run: sudo env "PATH=$PATH" "PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/ms-playwright" "PYTHON=$(which python3)" tests/run.sh all

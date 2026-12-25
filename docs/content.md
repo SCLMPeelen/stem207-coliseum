@@ -212,7 +212,7 @@ How an activity record is shaped, how labs are built, and the rules that keep ev
   - Tinkercad facts came from school guides (October 22, 2026), so each record says to check them in Tinkercad before class.
   - The Maine Tech Sampler and Coast to Katahdin workshops include them as optional add-on steps.
   - Test: `python3 tests/site/test_3d_printing.py` (also covers the Go deeper punch-out).
-- **Teacher-only events** (`teacher_confirmed`, `teacher_try_again`, `teacher_note`, reviews, stage and Moxie checks) count in `game.js` only with a teacher id (`e.by`).
+- **Teacher-only events** (`teacher_confirmed`, `teacher_try_again`, `teacher_note`, reviews, stage and Harbor Circuits checks) count in `game.js` only with a teacher id (`e.by`).
   - `supabase/update-11-teacher-only-events.sql` makes `student_log` refuse them and `class_journey` count only teacher-written passes.
   - Any new teacher-only event type goes in both lists.
 - **Sample class:** the sample teacher passes most work older than three days, so demos show real XP, ranks, and class points.
@@ -226,7 +226,7 @@ How an activity record is shaped, how labs are built, and the rules that keep ev
 - Keep the seven-stage pathway, routes, readiness statements, and mission IDs. Category browsing sits alongside them.
 - Map only reviewed content. Never show empty or draft groups as available curriculum. The candidate mappings in that file are unverified.
 - Use `CS curriculum.pptx` only as a reference. Don't copy Skill Samurai branding, prices, age bands, or certification claims.
-- Don't change AI, VR, Science & Discovery, Creative STEM, the Moxie pathway, or 3D Printing as part of coding-category work.
+- Don't change AI, VR, Science & Discovery, Creative STEM, the Harbor Circuits pathway, or 3D Printing as part of coding-category work.
 
 ## Pattern Machine Lab: Train the Machine (STEM Coliseum AI workshop 1)
 - **Instructor guide:** `missions/ai/train-the-machine/` (README, `01-instructor-guide.md`, `02-printable-cards.md`; the same template for all three workshops). When a level, stage, budget, or dataset result changes, update the guide's course map and answer guide too.

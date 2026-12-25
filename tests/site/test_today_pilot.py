@@ -51,9 +51,9 @@ async def main():
     nav = await pg.inner_text("#site-nav")
     ok("nav has Home / My Learning Plans / Activities / My harbor", all(t in nav for t in ["Home", "My Learning Plans", "Activities", "My harbor"]) and "Mission" not in nav and "expedition" not in nav, nav)
     # pilot mission page (student)
-    await pg.goto(S + "#/activity/event-party"); await pg.wait_for_timeout(400)
+    await pg.goto(S + "#/activity/event-party"); await pg.wait_for_timeout(400); await pg.click("#more-about > summary")
     t = await pg.inner_text("#app")
-    ok("pilot page: stopping point, Stuck?, Show what you know, Next up", all(k in t for k in ["You're done when", "Stuck? Try these", "Show what you know", "Next up"]))
+    ok("pilot page: stopping point, Stuck?, Show what you know, Next up", all(k.lower() in t.lower() for k in ["You're done when", "Stuck? Try these", "Show what you know", "Next up"]))
     ok("pilot page: student time range and teacher prep shown", "15–20 min" in t and "teacher prep" in t.lower())
     ok("students don't see the Pilot tag", await pg.locator(".pilot-tag").count() == 0)
     # time filter now uses the core range

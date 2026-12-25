@@ -2664,3 +2664,21 @@ body[data-role="student"] .site-footer__support { display: none; }
   .plan-table tr { padding: .6rem .9rem; border-bottom: 1px solid var(--line); }
   .plan-table th, .plan-table td { padding: .15rem 0; border: 0; }
 }
+
+/* ───────── STEM Coliseum edition ───────── */
+.site-footer__links { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+.site-footer__links a { min-height: 24px; display: inline-flex; align-items: center; }
+body[data-role="student"] .grownup-link { display: none; }   /* no sign-up links for children */
+.prose-page { display: grid; gap: 1rem; max-width: 52rem; }
+.next-class__title { font-size: 1.15rem; margin: 0; }
+.next-class .btn { margin-top: .5rem; }
+.workshop-banner { flex-wrap: wrap; margin-bottom: 1rem; }
+.workshop-banner > span { flex: 1 1 24rem; }
+.debrief-more summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--teal); }
+.debrief-more[open] { display: grid; gap: 1rem; }
+.more-about__body { display: grid; gap: 1rem; margin-top: 1rem; }
+.conf-before { padding-block: .9rem; }
+.conf-before h2 { font-size: 1.05rem; margin: 0 0 .5rem; }
+.conf-before__opts { display: flex; flex-wrap: wrap; gap: .5rem; }
+.conf-before__done { display: flex; align-items: center; gap: .5rem; margin: 0; }
+.conf-before__done svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2; flex: none; }

@@ -14,7 +14,7 @@ export PYTHONIOENCODING=utf-8   # test output includes symbols like →
 # Without PYTHON, use the first interpreter that can import Playwright (python3, python, or py -3; on
 # Windows, python3 is often a store stub and Playwright may live under a specific install).
 if [ -z "${PYTHON:-}" ]; then
-  for cand in python3 python "py -3" "$LOCALAPPDATA/Programs/Python/Python312-arm64/python.exe" "$LOCALAPPDATA/Programs/Python/Python312/python.exe"; do
+  for cand in python3 python "py -3" "${LOCALAPPDATA:-}/Programs/Python/Python312-arm64/python.exe" "${LOCALAPPDATA:-}/Programs/Python/Python312/python.exe"; do
     if $cand -c "import playwright" >/dev/null 2>&1; then PYTHON=$cand; break; fi
   done
 fi
@@ -57,6 +57,7 @@ LABS=(tests/labs/test_*.py)
 SITE=(tests/site/test_*.py)
 TOOLS=(tests/tools/test_*.js)   # Node tests: no browser or Python needed
 CLOUD_TESTS=" test_evidence.py test_batch9.py test_batch10.py test_moxie.py test_plans.py "
+STRICT=http://localhost:8788/   # the cloud mock without AUTO_INVITE, for test_coliseum.py
 mode=${1:-quick}
 case "$mode" in
   quick) files=(tests/labs/test_dance_party.py tests/site/test_today_pilot.py tests/site/test_batch10.py); cloud=0 ;;
@@ -73,6 +74,14 @@ for f in "${files[@]}"; do
   name=$(basename "$f")
   args=()
   if [[ "$CLOUD_TESTS" == *" $name "* ]]; then args=("$LOCAL"); [ "$cloud" = 1 ] && args+=("$CLOUD") || args+=(skip); fi
+  if [ "$name" = test_coliseum.py ]; then
+    args=("$LOCAL" skip)
+    if [ "$cloud" = 1 ]; then
+      up "$STRICT" || { PORT=8788 node tests/backend/mock-supabase.js >/tmp/stem207-strict.log 2>&1 & started+=($!); }
+      for _ in $(seq 20); do up "$STRICT" && break; sleep 0.25; done
+      args=("$LOCAL" "$STRICT")
+    fi
+  fi
   if [[ "$f" == *.js ]]; then out=$(node "$f" 2>&1); else out=$($PYTHON "$f" "${args[@]}" 2>&1); fi
   summary=$(printf '%s\n' "$out" | grep -E '^[0-9]+/[0-9]+ passed' | tail -1)
   if [ -n "$summary" ] && ! printf '%s\n' "$out" | grep -q '^FAIL'; then

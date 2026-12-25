@@ -11,7 +11,7 @@
  *
  * Settings (environment variables): PORT (8787), PGURL (postgres connection string),
  * TOKEN_TTL (access-token lifetime in seconds, default 3600),
- * AUTO_INVITE (make an invite for any sign-up that has none, so older tests can create accounts), LOCAL_MODE (set to serve the app in local mode).
+ * AUTO_INVITE (make a real invite for every sign-up, so tests about other things can create accounts), LOCAL_MODE (set to serve the app in local mode).
  */
 "use strict";
 const http = require("http");
@@ -47,9 +47,9 @@ function psql(sql) {
     p.stdin.end(sql);
   });
 }
-function asRole(auth, sql) {
+function asRole(auth, sql, headers) {
   const claims = auth ? { sub: auth.sub, role: "authenticated" } : { role: "anon" };
-  return psql(`begin;\nset local role ${auth ? "authenticated" : "anon"};\nset local "request.jwt.claims" to ${lit(JSON.stringify(claims))};\n${sql};\ncommit;\n`);
+  return psql(`begin;\nset local role ${auth ? "authenticated" : "anon"};\nset local "request.jwt.claims" to ${lit(JSON.stringify(claims))};\nset local "request.headers" to ${lit(JSON.stringify(headers || {}))};\n${sql};\ncommit;\n`);
 }
 
 function session(sub, email, name) {
@@ -104,7 +104,7 @@ async function rest(method, table, params, body, prefer, auth) {
   throw Object.assign(new Error("method not allowed"), { status: 405 });
 }
 
-async function rpc(fn, args, auth) {
+async function rpc(fn, args, auth, headers) {
   const named = Object.entries(args || {}).map(([k, v]) => {
     let val;
     if (Array.isArray(v)) val = `array[${v.map(lit).join(", ")}]::text[]`;
@@ -113,7 +113,7 @@ async function rpc(fn, args, auth) {
     else val = lit(v);
     return `${ident(k)} => ${val}`;
   }).join(", ");
-  const out = await asRole(auth, `select to_json(public.${ident(fn)}(${named}))`);
+  const out = await asRole(auth, `select to_json(public.${ident(fn)}(${named}))`, headers);
   return { status: 200, body: out || "null" };
 }
 
@@ -124,7 +124,7 @@ async function authRoute(pathname, query, body, method, bearer) {
     const exists = await psql(`select count(*) from auth.users where email = ${lit(email)}`);
     if (exists !== "0") return { status: 422, body: JSON.stringify({ error_code: "user_already_exists", msg: "User already registered" }) };
     const meta = { ...(body.data || {}), name };
-    if (!meta.invite && process.env.AUTO_INVITE) meta.invite = await psql("select public.new_invite('test', false)");
+    if (process.env.AUTO_INVITE) meta.invite = await psql("select public.new_invite('test', false)");
     let id;
     // Supabase reports a refused sign-up trigger as a general 500, so the mock does too.
     try { id = await psql(`insert into auth.users (email, encrypted_password, raw_user_meta_data) values (${lit(email)}, ${lit(pwHash(body.password))}, ${lit(JSON.stringify(meta))}::jsonb) returning id`); }
@@ -183,7 +183,7 @@ http.createServer(async (req, res) => {
       }
       const m = /^\/rest\/v1\/(rpc\/)?([a-z_]+)$/.exec(u.pathname);
       if (!m) return send(404, JSON.stringify({ message: "not found" }));
-      const r = m[1] ? await rpc(m[2], body, auth) : await rest(req.method, m[2], u.searchParams, body, req.headers.prefer, auth);
+      const r = m[1] ? await rpc(m[2], body, auth, { "cf-connecting-ip": req.headers["cf-connecting-ip"] || "127.0.0.1" }) : await rest(req.method, m[2], u.searchParams, body, req.headers.prefer, auth);
       return send(r.status, r.body);
     }
     // Static app files, with config.js pointed at this server.

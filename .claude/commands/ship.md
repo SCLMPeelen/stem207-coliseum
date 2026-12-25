@@ -1,8 +1,8 @@
 ---
-description: Test, build, commit, and push main (pushing deploys the live site)
+description: Test, build, commit, and push main (STEM Coliseum copy)
 argument-hint: [optional commit summary]
 ---
-Ship the current work on `main`. Pushing deploys https://mattjones1.github.io/stem_207/ in about a minute.
+Ship the current work on `main`. Pushing publishes only when the PUBLISH variable is on (docs/coliseum.md), after the Tests workflow passes.
 
 1. `git status` and `git diff --stat`: confirm we're on `main` and list what will ship. Never commit `scratch.txt`, secrets, or anything under `dist/`. If we're on another branch, stop and ask.
 2. `node tests/tools/test_content.js` and `node tests/tools/test_wording.js` (fast checks first).

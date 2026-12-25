@@ -11,7 +11,7 @@
 const fs = require("fs"), path = require("path");
 const ROOT = path.resolve(__dirname, "../..");
 global.window = {};
-["areas", "activities", "pathway", "moxie-content", "moxie", "drafts-3d-printing", "imported", "deeper", "templates", "progression"]
+["areas", "activities", "pathway", "moxie-content", "moxie", "drafts-3d-printing", "imported", "coliseum", "deeper", "templates", "progression"]
   .forEach((f) => require(path.join(ROOT, "assets/js/data", `${f}.js`)));
 const standardsFile = path.join(ROOT, "assets/js/data/standards.js");
 if (fs.existsSync(standardsFile)) require(standardsFile);
@@ -20,7 +20,8 @@ const TODO_FILE = path.join(ROOT, "tests/fixtures/content-todo.json");
 const R = [];
 const ok = (n, c, x = "") => { R.push(!!c); console.log((c ? "PASS " : "FAIL ") + n, c ? "" : x); };
 
-const acts = STEM.activities, byId = Object.fromEntries(acts.map((a) => [a.id, a]));
+// Published activities, plus the STEM Coliseum pilots (students can be assigned those, so they get the same rules).
+const acts = STEM.activities.concat(STEM.drafts.filter((a) => a.id.startsWith("col-"))), byId = Object.fromEntries(acts.map((a) => [a.id, a]));
 const SKILLS = new Set((STEM.skills || []).map((s) => s.id));
 const STANDARDS = STEM.standards || {};   // code -> { set, text, url } (assets/js/data/standards.js)
 const text = (v) => typeof v === "string" && /[a-z]/i.test(v);

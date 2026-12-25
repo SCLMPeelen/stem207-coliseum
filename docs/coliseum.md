@@ -1,0 +1,29 @@
+# STEM Coliseum edition
+
+What this copy adds to Matt Jones's STEM 207, and how to turn it on. Read before changing accounts, workshops, reports, the privacy page, or publishing.
+
+## Going live (in order)
+1. **Agreement.** STEM Coliseum's board and Matt settle ownership in writing.
+2. **Database.** Make a Supabase project owned by STEM Coliseum. In its SQL Editor, run `supabase/schema.sql` once (it already includes every update). Never use the original site's project.
+3. **First invite.** In the SQL Editor: `select public.make_first_invite('Luke');`. The code works once, for 14 days, and makes that person a site admin.
+4. **Connect.** Put the project URL and **publishable** key in `assets/js/config.js`. Never a secret or `service_role` key.
+5. **Email links.** Supabase → Authentication → URL Configuration: set the Site URL and add the site's address to Redirect URLs, or password resets won't come back here. Supabase's built-in email is for testing; set up your own SMTP before real use.
+6. **Nightly cleanup.** Turn on `pg_cron` (Database → Extensions), then run `supabase/update-14-coliseum.sql` again. Without it, the 12-month rule on the privacy page isn't kept.
+7. **Privacy.** Have the privacy page (`SE.views.privacy`) and COPPA, FERPA, and Maine student-data rules reviewed. Then set `privacyEmail` and `privacyReviewed: true` in `config.js`.
+8. **Publish.** See `.github/workflows/publish.yml`. It's off until the `PUBLISH` variable is `true`.
+
+## What's different
+- **Class codes:** a word plus 5 random characters. The server pauses a connection after 40 wrong codes in 10 minutes. **New class code** on the class page replaces one.
+- **Picture codes:** 5 wrong tries pause a student for 10 minutes; 20 in a day lock them until the teacher sets **New pictures**.
+- **Teacher accounts:** invite-only, enforced by the sign-up trigger in the database. Site admins see **Invite a teacher** on Classes.
+- **Forgot password:** `#/forgot` and `#/reset` (cloud mode only).
+- **Workshops:** Classes → **Start a workshop**. Made-up animal names, login cards, and a delete date counted from the workshop's last day (`classes.expires_at`).
+- **Report (no names):** a CSV of totals per class and activity (`SE.report`). Confidence averages need 5 or more students. Workshops take their data with them, so download first.
+- **Confidence:** asked before (`confidence_check`) and after (the debrief). Neither has a default answer.
+- **Student activity page:** activity, launch, steps, answer; the rest is in **More about this activity**.
+- **Harbor Circuits:** the ESP32 course, renamed so it isn't confused with MOXIE Public Schools. Ids, routes, and file names still say `moxie`, so saved work keeps its place.
+- **Pilots:** six activities in `assets/js/data/coliseum.js`, reached through the **STEM Coliseum Robotics** plan. None has been taught yet.
+- **Grades 9–12:** a grade band, on six existing activities and five of the pilots.
+- **Next classes:** `STEM.nextClasses` in `coliseum.js`. Grown-ups see them at `#/classes`; students never see a sign-up link.
+
+Test: `tests/run.sh tests/site/test_coliseum.py` (the cloud part needs `tests/backend/setup-postgres.sh`, run once as root).

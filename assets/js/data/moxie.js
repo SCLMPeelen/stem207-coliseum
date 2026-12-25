@@ -1,9 +1,9 @@
 /*
- * STEM 207 — Moxie, a physical computing pathway (16 ESP32 sessions in 4 units).
+ * STEM 207 — Harbor Circuits, a physical computing pathway (16 ESP32 sessions in 4 units).
  *
  * Planning brief: planning/MOXIE_PLAN.md. Validation backlog: planning/MOXIE_VALIDATION.md.
  *
- * Course material comes from the 16 Moxie student sheets (Session_01…16.docx), imported by
+ * Course material comes from the 16 Harbor Circuits student sheets (Session_01…16.docx), imported by
  * tools/import_moxie_sheets.py into data/moxie-content.js (STEM.moxieContent, loaded before
  * this file) and merged onto each session below. Reuse permission for the text, diagrams,
  * and code was confirmed by Program on October 22, 2026 (MOXIE_VALIDATION.md, item 12).
@@ -20,11 +20,11 @@ window.STEM = window.STEM || {};
 
 window.STEM.moxie = {
   id: "moxie",
-  name: "Moxie",
+  name: "Harbor Circuits",
   tagline: "Code it. Build it. Make it matter.",
   promise: "A STEM 207 pathway where students turn code into working devices that help people.",
   intro:
-    "Start with a blinking light. Finish with something that matters. In Moxie, students learn to code, connect circuits, and bring their ideas to life with lights, buttons, displays, sensors, and movement. Working with a partner, they test ideas, track down bugs, and build a device for a real person's problem. Every project tells a story: who it helps, how it works, and what changed along the way.",
+    "Start with a blinking light. Finish with something that matters. In Harbor Circuits, students learn to code, connect circuits, and bring their ideas to life with lights, buttons, displays, sensors, and movement. Working with a partner, they test ideas, track down bugs, and build a device for a real person's problem. Every project tells a story: who it helps, how it works, and what changed along the way.",
   pub: "pilot",
   version: "1.0",
   units: [
@@ -76,7 +76,7 @@ window.STEM.moxie = {
   const STEM = window.STEM;
   const UNIT_OF = (n) => Math.ceil(n / 4);
   const COMMON_NOTES = [
-    "Answer sketches and teacher solutions are in the private Moxie teacher kit, never on this site. The blanks students fill in aren't graded on screen: check them at checkoff.",
+    "Answer sketches and teacher solutions are in the private Harbor Circuits teacher kit, never on this site. The blanks students fill in aren't graded on screen: check them at checkoff.",
     "Check each student's own explanation. A shared circuit doesn't mean both partners understand it."
   ];
   const kitBasics = ["ESP32 board", "Data-capable USB cable", "Computer with the Arduino IDE"];
@@ -108,8 +108,8 @@ window.STEM.moxie = {
     const prev = n > 1 ? `moxie-${String(n - 1).padStart(2, "0")}` : null;
     const rec = {
       id, title, area: "engineering",
-      summary: `Moxie session ${n} of 16. ${focus}.`,
-      // Readiness within Moxie by unit (a proposal until the pilot): outputs, then decisions and sensing, then the capstone.
+      summary: `Harbor Circuits session ${n} of 16. ${focus}.`,
+      // Readiness within Harbor Circuits by unit (a proposal until the pilot): outputs, then decisions and sensing, then the capstone.
       level: u.n === 1 ? "beginner" : u.n === 4 ? "advanced" : "intermediate",
       grades: [],
       duration: null,
@@ -128,7 +128,7 @@ window.STEM.moxie = {
       before: {
         materials: kitBasics.concat(extra.materials || []),
         setup: ["Setup steps are in review with the teacher guide."],
-        prerequisites: prev ? `Moxie session ${n - 1}, or a demonstration of the same skills to your teacher.` : "None. This is the first Moxie session."
+        prerequisites: prev ? `Harbor Circuits session ${n - 1}, or a demonstration of the same skills to your teacher.` : "None. This is the first Harbor Circuits session."
       },
       steps: [],
       stopAt: evidence,
@@ -154,7 +154,7 @@ window.STEM.moxie = {
     M.based = C.based || "";
     M.unitLabel = C.unitLabel || "";
     rec.mission = (C.mission || []).join(" ") || rec.mission;
-    rec.summary = `Moxie session ${M.session} of 16. ${(C.mission || [])[0] || M.focus}`;
+    rec.summary = `Harbor Circuits session ${M.session} of 16. ${(C.mission || [])[0] || M.focus}`;
     if (C.need) rec.before.materials = C.need;
     if (C.before || C.howWeWork) rec.before.setup = C.before || C.howWeWork;
     M.setupTitle = C.howWeWork ? "How we work" : "Before you wire";
@@ -238,7 +238,7 @@ window.STEM.moxie = {
       "A teacher wiring check, three distance readings, and the zone behavior.",
       "Explain how your device decides which distance zone you're in.",
       { sourceFile: "Session_11_Parking_Assistant.docx", materials: ["HC-SR04 distance sensor", "1 kΩ and 2 kΩ resistors", "LEDs", "Passive buzzer", "Ruler"], moxie: { gates: ["wiring"] }, notes: [
-        "Safety gate: check every Echo voltage divider before a pair powers the circuit. Mark it on the Moxie teacher page.",
+        "Safety gate: check every Echo voltage divider before a pair powers the circuit. Mark it on the Harbor Circuits teacher page.",
         "Before publishing: document what happens at exactly 10 cm and 30 cm, and when there's no echo (the code uses 999). No measurement is not the same as a safe distance."] }),
     S(12, "Making Things Move", "build", "Servo positions; map(); brainstorming problems",
       "Controlled servo movement and three capstone problem ideas.",
@@ -249,7 +249,7 @@ window.STEM.moxie = {
       "A design your teacher approved, with three measurable criteria.",
       "Explain who your device helps and how you'll know it works.",
       { sourceFile: "Session_13_Capstone_Define_Design.docx", moxie: { gates: ["design"] }, notes: [
-        "Approve each team's design on the Moxie teacher page before they build.",
+        "Approve each team's design on the Harbor Circuits teacher page before they build.",
         "Before publishing: the capstone pin list leaves out pin 2, which Session 1 uses for the built-in LED. Explain the difference to students.",
         "Build time is Sessions 14, 15, and part of 16."] }),
     S(14, "Capstone: Build Sprint", "buildlog", "Testing subsystems; putting them together; debugging",
@@ -264,10 +264,10 @@ window.STEM.moxie = {
       "A one-minute pitch, a device demo, feedback, and your own reflection and self-rating.",
       "Explain what you would improve next, and why.",
       { sourceFile: "Session_16_Capstone_Showcase.docx", moxie: { gates: ["pitch"] }, notes: [
-        "Mark each team's pitch on the Moxie teacher page once both partners have taken part.",
+        "Mark each team's pitch on the Harbor Circuits teacher page once both partners have taken part.",
         "Part of this session is still build time. Keep the showcase private to the class unless you decide otherwise."] })
   ];
 
-  // Only published sessions join the shared library. The rest are drafts (STEM.drafts), reached through the Moxie pages.
+  // Only published sessions join the shared library. The rest are drafts (STEM.drafts), reached through the Harbor Circuits pages.
   STEM.moxieSessions.forEach((s) => (s.pub === "published" ? STEM.activities : STEM.drafts).push(s));
 })();

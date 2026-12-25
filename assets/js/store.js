@@ -295,7 +295,7 @@
       { id: `msg_demo_1${sfx}`, classId: cls.id, isDemo: true, createdAt: now - 3 * SE.DAY, body: "Welcome to STEM 207! Start with your assigned activities. When you finish, explore anything you like." },
       { id: `msg_demo_2${sfx}`, classId: cls.id, isDemo: true, createdAt: now - 6 * 3600000, body: "This week we're working on loops and if–else. Tomorrow we'll share our lobster trap flowcharts." }
     ];
-    // One sample partner team (Moxie partners share capstone work).
+    // One sample partner team (Harbor Circuits partners share capstone work).
     const teams = [{ id: `team_demo_1${sfx}`, classId: cls.id, studentIds: [students[0].id, students[1].id], isDemo: true, createdAt: now - 7 * SE.DAY }];
     // Two sample Website Builder websites: Priya's handed in and in the class gallery, Darius's asking to share.
     const page = (title, line, fact, color) => ({
@@ -375,7 +375,7 @@
       d.assignments.forEach((x) => { const a = db.assignments.find((y) => y.id === x.id); if (a && x.note && a.note === undefined) a.note = x.note; });
       save();
     }
-    if (!db.teams) { // added with Moxie: partner teams, and the sample class's team
+    if (!db.teams) { // added with Harbor Circuits: partner teams, and the sample class's team
       const d = seedDemo();
       db.teams = db.classes.some((c) => c.id === d.cls.id) ? d.teams : [];
       save();
@@ -601,7 +601,7 @@
   /* Drafts and placeholders can't be assigned; pilot and published records can (assets/js/content.js). */
   const assignable = (a) => SE.content.assignable(a);
 
-  /* Work that Moxie partners share (one copy, read by both). Keep this list the same as
+  /* Work that Harbor Circuits partners share (one copy, read by both). Keep this list the same as
      team_events in supabase/update-7-pathway-teams.sql. Reflections and explanations stay individual. */
   const TEAM_TYPES = ["moxie_design", "moxie_codecheck", "moxie_buglog", "moxie_test", "moxie_feedback_got", "moxie_improve", "moxie_card",
     "moxie_kit", "moxie_standup", "moxie_subsystem", "moxie_change", "moxie_pitch", "pathway_artifact"];
@@ -756,10 +756,10 @@
       db.kudos = (db.kudos || []).filter((k) => !ids.has(k.studentId) && !ids.has(k.websiteId));
       if (CLOUD) send(restOp("DELETE", `/classes?id=eq.${encodeURIComponent(id)}`, undefined, "return=minimal")); else save();
     },
-    /* days: a workshop class that deletes itself after that many days (at the end of the day). */
-    createClass(educatorId, name, { days } = {}) {
+    /* expiresAt: a workshop class, deleted once that time passes. */
+    createClass(educatorId, name, { expiresAt } = {}) {
       const cls = { id: SE.uid("cls"), name: String(name || "").trim().slice(0, 80) || "New class", code: CLOUD ? cloudCode() : newClassCode(), educatorId, createdAt: Date.now() };
-      if (days) cls.expiresAt = new Date(Date.now() + days * SE.DAY).setHours(23, 59, 59, 0);
+      if (expiresAt) cls.expiresAt = expiresAt;
       db.classes.push(cls);
       if (CLOUD) send(insertClassOp(cls)); else save();
       return cls;
@@ -945,7 +945,7 @@
     eventsFor: (studentId) => db.events.filter((e) => e.studentId === studentId),
     eventsForClass: (classId) => db.events.filter((e) => e.classId === classId),
 
-    /* Partner teams (Moxie). A student is in at most one team per class. */
+    /* Partner teams (Harbor Circuits). A student is in at most one team per class. */
     teamsFor: (classId) => (db.teams || []).filter((t) => t.classId === classId),
     teamOf(studentId) {
       if (teamCache && teamCache.studentId === studentId) return teamCache.team ? { id: teamCache.team.id, studentIds: teamCache.team.members.map((m) => m.id) } : null;
@@ -964,7 +964,7 @@
       if (!t) return [];
       return db.events.filter((e) => e.studentId !== studentId && t.studentIds.includes(e.studentId) && TEAM_TYPES.includes(e.type));
     },
-    /* Moxie feedback cards other students sent to this student's team (supabase/update-12-moxie-feedback.sql). */
+    /* Harbor Circuits feedback cards other students sent to this student's team (supabase/update-12-moxie-feedback.sql). */
     feedbackCards(studentId) {
       if (teamCache && teamCache.studentId === studentId) return (teamCache.cards || []).slice();
       const t = SE.store.teamOf(studentId);

@@ -63,8 +63,8 @@
       SE.route(true);
     });
   }
-  const FEED_NOISE = ["step_checked", "pathway_evidence", "pathway_synthesis", "pathway_artifact", "pathway_review", "pathway_observation", "signed_in", "lab_test_run", "lab_opened", "lab_hint", "lab_clue", "lab_compass", "lab_fps", "lab_play", "lab_prediction", "lab_trained", "lab_bug", "lab_miss", "profile_custom"];
-  const TIMELINE_NOISE = ["lab_test_run", "lab_clue", "lab_compass", "lab_fps", "lab_play", "lab_prediction", "lab_trained", "lab_bug", "lab_miss", "profile_custom"];
+  const FEED_NOISE = ["confidence_check", "step_checked", "pathway_evidence", "pathway_synthesis", "pathway_artifact", "pathway_review", "pathway_observation", "signed_in", "lab_test_run", "lab_opened", "lab_hint", "lab_clue", "lab_compass", "lab_fps", "lab_play", "lab_prediction", "lab_trained", "lab_bug", "lab_miss", "profile_custom"];
+  const TIMELINE_NOISE = ["confidence_check", "lab_test_run", "lab_clue", "lab_compass", "lab_fps", "lab_play", "lab_prediction", "lab_trained", "lab_bug", "lab_miss", "profile_custom"];
   let rosterSort = { key: "name", dir: 1 };
   let showReviewed = false;
   let pendingRemove = null;
@@ -75,7 +75,7 @@
     if (!classes.some((c) => c.id === currentClassId)) currentClassId = classes[0].id;
     return { classes, cls: classes.find((c) => c.id === currentClassId) };
   }
-  SE.teachClass = getClass; // the class the educator is working with (used by the Moxie pages)
+  SE.teachClass = getClass; // the class the educator is working with (used by the Harbor Circuits pages)
 
   /* ───────── Event descriptions ───────── */
   function describe(e, withName) {
@@ -195,7 +195,7 @@
       else if (now - prof.lastActive > 7 * SE.DAY) out.push({ student, why: `No activity for ${Math.floor((now - prof.lastActive) / SE.DAY)} days`, icon: "clock" });
       const recent = prof.completions.slice(-3);
       const stuck = recent.filter((c) => c.event.data.confidence === "figuring").length;
-      if (stuck >= 2) out.push({ student, why: `Said “still figuring it out” on ${stuck} of their last ${recent.length} activities`, icon: "question" });
+      if (stuck >= 2) out.push({ student, why: `Said “I can't do this yet” on ${stuck} of their last ${recent.length} activities`, icon: "question" });
       const help = SE.store.eventsFor(student.id).filter((e) => e.type === "help_requested" && now - e.at < SE.DAY).pop();
       if (help) { const ha = SE.activityById[help.data.activityId]; out.unshift({ student, why: `Asked for help ${SE.timeAgo(help.at)}${ha ? ` on ${ha.title}` : ""}`, icon: "message" }); }
     });
@@ -278,7 +278,7 @@
           </section>
           <section class="block dash-cb" aria-labelledby="dash-cb">
             <h2 id="dash-cb">${icon("compass")}Using Chromebooks?</h2>
-            <p class="small">If your school filters websites, give your IT team the <a href="https://github.com/mattjones1/stem_207/blob/main/planning/CHROMEBOOK_IT_ALLOWLIST.md" target="_blank" rel="noopener">list of sites STEM 207 uses<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
+            <p class="small">If your school filters websites, give your IT team the <a href="https://github.com/SCLMPeelen/stem207-coliseum/blob/main/planning/CHROMEBOOK_IT_ALLOWLIST.md" target="_blank" rel="noopener">list of sites STEM 207 uses<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
           </section>
           <section class="block dash-donate" aria-label="Support STEM 207">${SE.donateCard({ compact: true })}</section>
         </aside>
@@ -532,6 +532,7 @@
         <li class="block dash-class">
           <h3><a href="#/teach/classes/${c.id}">${esc(c.name)}</a>${c.isDemo ? ` <span class="chip">Sample</span>` : ""}</h3>
           <p class="muted small">Class code ${esc(c.code)} · ${plural(n, "student", "students")}</p>
+          ${c.expiresAt ? `<p class="small">${icon("clock", 'class="inline-icon"')}Workshop: deletes itself after ${SE.dateShort(c.expiresAt)}</p>` : ""}
           ${c.archivedAt ? `<p class="small">Archived ${SE.dateShort(c.archivedAt)}. Students can't sign in.</p>
             <div class="class-tools"><button type="button" class="btn btn--ghost btn--small" data-restore="${c.id}">${icon("refresh")}Restore<span class="visually-hidden"> ${esc(c.name)}</span></button>${del}</div>` : classTools(c, del)}
         </li>`;
@@ -539,6 +540,7 @@
     const body = `
       <section class="wrap section" aria-labelledby="classes-title">
         <div class="section__head"><div><span class="eyebrow">Classes</span><h2 id="classes-title">${plural(classes.length, "class", "classes")}</h2></div></div>
+        ${SE.classesTools()}
         ${classes.length ? `<ul class="dash-classes">${classes.map(card).join("")}</ul>` : `<p class="muted">No active classes. Add one below, or restore an archived class.</p>`}
       </section>
       <section class="wrap section" id="add-class" aria-labelledby="add-class-title">
@@ -590,6 +592,7 @@
       <section class="wrap section">
         <div class="backbar pw-back">${SE.backLink("#/teach/classes", "Classes")}</div>
         ${cls.archivedAt ? `<p class="pwk-banner">${icon("alert")}<span><strong>Archived.</strong> Students in this class can't sign in. Restore it to use it again.</span></p>` : ""}
+        ${SE.workshopBanner(cls)}
         <div class="block class-manage">
           <form id="rename-class" class="inline-form">
             <label for="cr-name">Class name</label>
@@ -597,6 +600,8 @@
             <button class="btn btn--ghost btn--small" type="submit">${icon("check")}Rename</button>
           </form>
           <div class="class-manage__btns">
+            <button type="button" class="btn btn--ghost btn--small" data-report="${cls.id}">${icon("clipboard")}Report (no names)</button>
+            <button type="button" class="btn btn--ghost btn--small" data-new-code="${cls.id}">${icon("key")}New class code</button>
             <button type="button" class="btn btn--ghost btn--small" id="archive-class">${icon(cls.archivedAt ? "refresh" : "box")}${cls.archivedAt ? "Restore class" : "Archive class"}</button>
             <button type="button" class="btn btn--ghost btn--small" id="delete-open" data-delete-class="${cls.id}">${icon("trash")}Delete class</button>
           </div>
@@ -748,6 +753,8 @@
         ${tools}
       </article>`;
   }
+
+  SE.loginCard = loginCard;
 
   function addStudentsModal(cls) {
     const existing = () => SE.store.studentsIn(cls.id).map((s) => s.displayName);

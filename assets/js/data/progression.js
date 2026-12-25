@@ -116,9 +116,9 @@ window.STEM.progression = {
 
   /* How a student felt at the end of an activity. Shown to teachers. */
   confidence: [
-    { id: "figuring", name: "Still figuring it out" },
-    { id: "got-it", name: "I got it" },
-    { id: "teach", name: "I could teach it" }
+    { id: "figuring", name: "I can't do this yet" },
+    { id: "got-it", name: "I think I can do this" },
+    { id: "teach", name: "I could teach this" }
   ],
 
   /* Picture codes for student sign-in. Order matters; students pick three. */

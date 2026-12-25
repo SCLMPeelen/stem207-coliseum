@@ -1,4 +1,4 @@
-# Moxie pathway: draft visibility, the overview and session pages, teams, capstone checks, gates,
+# Harbor Circuits pathway: draft visibility, the overview and session pages, teams, capstone checks, gates,
 # and versions, in local mode (sample class) and cloud mode (mock Supabase with update-5 applied).
 #   LOCAL_MODE=1 PORT=8767 node tests/backend/mock-supabase.js ; PORT=8787 node tests/backend/mock-supabase.js
 #   python3 tests/site/test_moxie.py [local_url] [cloud_url|skip]
@@ -34,20 +34,20 @@ async def local(b):
     pg.on("pageerror", lambda e: errs.append(f"{pg.url}: {e}"))
     await pg.goto(S); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
 
-    # Students never see drafts, and Moxie changes no library counts.
+    # Students never see drafts, and Harbor Circuits changes no library counts.
     await student_sample(pg, S)
     await go(pg, S + "#/moxie")
-    ok("student: draft Moxie overview isn't open (says the teacher opens it)", "Your teacher will open Moxie" in await pg.inner_text("#app"))
+    ok("student: draft Harbor Circuits overview isn't open (says the teacher opens it)", "Your teacher will open Harbor Circuits" in await pg.inner_text("#app"))
     await go(pg, S + "#/activity/moxie-01")
-    ok("student: draft session isn't open (says the teacher opens it)", "Your teacher will open Moxie" in await pg.inner_text("#app"))
+    ok("student: draft session isn't open (says the teacher opens it)", "Your teacher will open Harbor Circuits" in await pg.inner_text("#app"))
     await go(pg, S + "#/area/engineering")
-    ok("student: Engineering has no Moxie link", await pg.locator('a[href="#/moxie"]').count() == 0)
-    ok("no Moxie session is in the library list", await pg.evaluate("!STEM.activities.some((a) => a.moxie)"))
+    ok("student: Engineering has no Harbor Circuits link", await pg.locator('a[href="#/moxie"]').count() == 0)
+    ok("no Harbor Circuits session is in the library list", await pg.evaluate("!STEM.activities.some((a) => a.moxie)"))
 
     # Educators see the whole draft pathway.
     await switch(pg, S, "teacher")
     await go(pg, S + "#/area/engineering")
-    ok("educator: Engineering links to Moxie", await pg.locator('a[href="#/moxie"]').count() == 1)
+    ok("educator: Engineering links to Harbor Circuits", await pg.locator('a[href="#/moxie"]').count() == 1)
     await go(pg, S + "#/moxie")
     ok("educator: overview has 4 units", await pg.locator(".mx-unit").count() == 4)
     ok("educator: overview links all 16 sessions in order", await pg.eval_on_selector_all(".mx-unit__session a", "els=>els.map(e=>e.getAttribute('href'))") == [f"#/activity/moxie-{i:02d}" for i in range(1, 17)])
@@ -59,16 +59,16 @@ async def local(b):
     ok("educator: the sheet's wiring and code are shown", "Echo" in t and await pg.locator("pre.mx-code").count() == 1 and "in review" not in t)
     ok("educator: a pilot session can be added to a Learning Plan", await pg.locator("#plan-pick, a[href='#/teach/plans/new/moxie-11']").count() >= 1)
     await go(pg, S + "#/moxie/teach")
-    ok("educator: Teach Moxie shows the sample team", "Ava R. & Mateo L." in await pg.inner_text(".mx-teams"))
+    ok("educator: Teach Harbor Circuits shows the sample team", "Ava R. & Mateo L." in await pg.inner_text(".mx-teams"))
     ok("educator: all 16 pilot sessions can go in a Learning Plan", (await pg.inner_text(".mx-table")).count("Add to a Learning Plan") == 16)
 
     # Pilot: the teacher assigns capstone sessions; Ava designs, Mateo sees the shared design.
     await pg.evaluate(PILOT); await go(pg, S + "#/moxie/teach")
     ok("educator: pilot sessions can be added to a Learning Plan", await pg.locator('a[href="#/activity/moxie-13"]').count() >= 1 and "Add to a Learning Plan" in await pg.inner_text(".mx-table"))
     # Pilot sessions aren't published, so they go in a plan as optional activities.
-    await pg.evaluate("""(() => { const p = SE.store.createPathway({ title: 'Moxie capstone', steps: ['moxie-13','moxie-14','moxie-15','moxie-16'].map((id) => ({ kind: 'mission', activityId: id, required: false, note: null })) });
+    await pg.evaluate("""(() => { const p = SE.store.createPathway({ title: 'Harbor Circuits capstone', steps: ['moxie-13','moxie-14','moxie-15','moxie-16'].map((id) => ({ kind: 'mission', activityId: id, required: false, note: null })) });
       SE.store.publishPathway(p.id); SE.store.assignPathway(SE.store.classesFor(SE.store.currentUser().id)[0].id, p.id); })()""")
-    ok("educator: the capstone plan is assigned", await pg.evaluate("SE.store.pathwayAssignmentsFor(SE.store.classesFor(SE.store.currentUser().id)[0].id).some((x) => x.snapshot.title === 'Moxie capstone')"))
+    ok("educator: the capstone plan is assigned", await pg.evaluate("SE.store.pathwayAssignmentsFor(SE.store.classesFor(SE.store.currentUser().id)[0].id).some((x) => x.snapshot.title === 'Harbor Circuits capstone')"))
     await switch(pg, S, "student"); await pg.evaluate(PILOT)
     await go(pg, S + "#/activity/moxie-13")
     ok("student: assigned pilot session opens", NOT_FOUND not in await pg.inner_text("#app"))
@@ -114,7 +114,7 @@ async def local(b):
 
     m = await ctx.new_page(); await m.set_viewport_size({"width": 390, "height": 844})
     await m.goto(S + "#/moxie/teach"); await m.wait_for_timeout(500)
-    ok("phone: Teach Moxie has no sideways scroll", await m.evaluate("document.documentElement.scrollWidth") <= 390)
+    ok("phone: Teach Harbor Circuits has no sideways scroll", await m.evaluate("document.documentElement.scrollWidth") <= 390)
     await m.goto(S + "#/activity/moxie-13"); await m.wait_for_timeout(500)
     ok("phone: a session page has no sideways scroll", await m.evaluate("document.documentElement.scrollWidth") <= 390)
     await m.close()
@@ -124,7 +124,7 @@ async def local(b):
 async def cloud(b):
     S = C; errs = []; email = f"mx{int(time.time())}@school.org"
     tc = await b.new_context(viewport={"width": 1280, "height": 900}); t = await tc.new_page(); t.on("pageerror", lambda e: errs.append(str(e)))
-    await t.goto(S + "#/signup"); await t.wait_for_timeout(400)
+    await t.goto(S + "#/signup"); await t.wait_for_timeout(400); await t.fill("#su-invite", "TEST-INVITE")
     await t.fill("#su-name", "Mr. Okafor"); await t.fill("#su-class", "Room 7"); await t.fill("#su-email", email); await t.fill("#su-pw", "harbor207!"); await t.fill("#su-pw2", "harbor207!")
     await t.click("#su-form button[type=submit]"); await t.wait_for_timeout(1200)
     for n in ["Kai M.", "Rosa P.", "Theo B."]:

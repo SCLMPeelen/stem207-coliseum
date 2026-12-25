@@ -59,6 +59,8 @@ window.STEM = window.STEM || {};
     "MS-ETS1-2": n("msengineering-design", "Evaluate competing design solutions using a systematic process to determine how well they meet the criteria and constraints of the problem."),
     "MS-ETS1-3": n("msengineering-design", "Analyze data from tests to determine similarities and differences among several design solutions to identify the best characteristics of each…"),
     "MS-ETS1-4": n("msengineering-design", "Develop a model to generate data for iterative testing and modification of a proposed object, tool, or process such that an optimal design can be achieved."),
+    "HS-ETS1-2": n("hsengineering-design", "Design a solution to a complex real-world problem by breaking it down into smaller, more manageable problems that can be solved through engineering."),
+    "HS-ETS1-3": n("hsengineering-design", "Evaluate a solution to a complex real-world problem based on prioritized criteria and trade-offs that account for a range of constraints…"),
     // NGSS, physical science
     "2-PS1-1": n("2structure-and-properties-matter", "Plan and conduct an investigation to describe and classify different kinds of materials by their observable properties."),
     "3-PS2-1": n("3forces-and-interactions", "Plan and conduct an investigation to provide evidence of the effects of balanced and unbalanced forces on the motion of an object."),

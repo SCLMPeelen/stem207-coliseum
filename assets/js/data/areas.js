@@ -114,7 +114,7 @@ window.STEM.skills = [
   { id: "communication", name: "Communicating ideas" }
 ];
 
-/* Every unpublished record (Moxie sessions, 3D Printing placeholders, imported drafts) is added here.
+/* Every unpublished record (Harbor Circuits sessions, 3D Printing placeholders, imported drafts) is added here.
    Drafts are found by id (SE.activityById) but never listed, counted, suggested, or assigned. */
 window.STEM.drafts = window.STEM.drafts || [];
 
@@ -128,7 +128,8 @@ window.STEM.levels = [
 window.STEM.gradeBands = [
   { id: "2-3", name: "Grades 2–3" },
   { id: "4-5", name: "Grades 4–5" },
-  { id: "6-8", name: "Grades 6–8" }
+  { id: "6-8", name: "Grades 6–8" },
+  { id: "9-12", name: "Grades 9–12" }
 ];
 
 /* Session lengths a teacher can plan around. An activity fits if its duration is at or under the limit. */

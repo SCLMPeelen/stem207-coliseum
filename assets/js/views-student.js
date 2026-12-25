@@ -222,6 +222,7 @@
             <p class="field-help" id="d-show-help" hidden>Great. Your teacher will ask you to say it or show it. You can still add a few words below if you want.</p>
             <p class="form__error" id="d-err" role="alert"></p>
           </div>
+          <details class="debrief-more"><summary>Add more (optional)</summary>
           ${a.explain ? `
           <div class="debrief-q debrief-q--explain">
             <span class="debrief-q__tag">${icon("star")}Explain your build (optional, for your portfolio)</span>
@@ -232,17 +233,35 @@
             <span class="debrief-q__tag">${icon("rocket")}Go deeper (optional)</span>
             <label for="d-extend-note">Did you try Go deeper? What did you find?</label>
             <input id="d-extend-note" class="input" maxlength="200" placeholder="Optional">
-          </div>
+          </div></details>
           <fieldset class="debrief-q confidence">
-            <legend><span class="debrief-q__tag">${icon("target")}How did it go?</span></legend>
+            <legend><span class="debrief-q__tag">${icon("target")}How sure are you now? (optional)</span></legend>
             <div class="confidence__opts">
-              ${P.confidence.map((c, i) => `
-                <label class="confidence__opt"><input type="radio" name="d-conf" value="${c.id}" ${i === 1 ? "checked" : ""}><span>${esc(c.name)}</span></label>`).join("")}
+              ${P.confidence.map((c) => `
+                <label class="confidence__opt"><input type="radio" name="d-conf" value="${c.id}"><span>${esc(c.name)}</span></label>`).join("")}
             </div>
           </fieldset>
           <button type="submit" class="btn btn--launch btn--big">${icon("check")}${first ? "Send it" : "Send again"}</button>
         </form>
       </section>`;
+  };
+
+  /* Before they start: the same question the debrief asks at the end, so the two can be compared (SE.report).
+     Asked once per activity, one tap, and never needed to go on. */
+  SE.confidenceBefore = function (user, a) {
+    const ev = SE.store.eventsFor(user.id);
+    if (ev.some((e) => e.data && e.data.activityId === a.id && (e.type === "confidence_check" || e.type === "mission_completed"))) return null;
+    const el = document.createElement("section");
+    el.className = "block conf-before";
+    el.setAttribute("aria-labelledby", "s-before-conf");
+    el.innerHTML = `<h2 id="s-before-conf">Before you start: how sure are you?</h2><div class="conf-before__opts">${P.confidence.map((c) => `<button type="button" class="btn btn--ghost btn--small" data-conf="${c.id}">${esc(c.name)}</button>`).join("")}</div>`;
+    el.querySelectorAll("[data-conf]").forEach((b) => b.addEventListener("click", () => {
+      SE.store.log("confidence_check", { activityId: a.id, when: "before", level: b.dataset.conf });
+      el.innerHTML = `<p tabindex="-1" class="conf-before__done">${icon("check")}Thanks! We'll ask again at the end.</p>`;
+      el.removeAttribute("aria-labelledby");
+      el.firstElementChild.focus();
+    }));
+    return el;
   };
 
   SE.views.bindDebrief = function (user, a) {
@@ -278,7 +297,7 @@
         reflection: text,
         extensionNote: document.getElementById("d-extend-note").value.trim().slice(0, 200),
         explain: ((document.getElementById("d-explain") || {}).value || "").trim().slice(0, 500),
-        confidence: (form.querySelector("input[name=d-conf]:checked") || {}).value || "got-it",
+        confidence: (form.querySelector("input[name=d-conf]:checked") || {}).value || "",   // no answer is saved as no answer
         stepsDone,
         stepsTotal: a.steps.length
       });

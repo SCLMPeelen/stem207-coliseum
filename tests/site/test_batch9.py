@@ -66,7 +66,7 @@ async def local(b):
 async def cloud(b):
     S = C; errs = []; email = f"b9{int(time.time())}@school.org"
     tc = await b.new_context(viewport={"width": 1280, "height": 900}); t = await tc.new_page(); t.on("pageerror", lambda e: errs.append(str(e)))
-    await t.goto(S + "#/signup"); await t.wait_for_timeout(400)
+    await t.goto(S + "#/signup"); await t.wait_for_timeout(400); await t.fill("#su-invite", "TEST-INVITE")
     await t.fill("#su-name", "Ms. Rivera"); await t.fill("#su-class", "Room 9"); await t.fill("#su-email", email); await t.fill("#su-pw", "harbor207!"); await t.fill("#su-pw2", "harbor207!")
     await t.click("#su-form button[type=submit]"); await t.wait_for_timeout(1200)
     await t.locator("[data-add-students]").first.click(); await t.fill("#ms-names", "Kai M."); await t.click("#ms-add"); await t.wait_for_timeout(400); await t.keyboard.press("Escape"); await t.wait_for_timeout(300)

@@ -142,13 +142,13 @@ async def sign_teacher(pg):
 async def visit(pg, h):
     await pg.goto(S + "#/library"); await pg.wait_for_timeout(100); await pg.goto(S + h); await pg.wait_for_timeout(450)
 
-PUBLIC = ["#/signin", "#/signin/student", "#/signin/educator", "#/signup"]
+PUBLIC = ["#/signin", "#/signin/student", "#/signin/educator", "#/signup", "#/privacy", "#/classes"]
 STUDENT = ["#/", "#/activities", "#/activities/3d-printing", "#/plans", "#/base", "#/me", "#/activity/fix-the-recipe", "#/activity/noreaster-alerts",
            "#/activity/python-turtle-bridge", "#/lab/pattern-machine", "#/lab/pattern-machine/1", "#/lab/pattern-machine/2", "#/lab/pattern-machine/3", "#/lab/pattern-machine/4", "#/lab/pattern-machine/5", "#/lab/pattern-machine/6", "#/lab/pattern-machine/7", "#/lab/pattern-machine/8", "#/activity/lab-pattern-machine", "#/lab/robot-chef/4", "#/lab/rover/1", "#/lab/harbor-python/1", "#/lab/harbor-python/5", "#/lab/harbor-python/8", "#/activity/lab-harbor-python", "#/lab/code-review/1", "#/lab/code-review/8", "#/activity/prompt-precision", "#/lab/level-designer/1", "#/lab/level-designer/6", "#/activity/playtest-lab", "#/lab/cyber-defender/1", "#/lab/cyber-defender/4", "#/lab/cyber-defender/5", "#/lab/cyber-defender/6", "#/activity/defender-plan", "#/lab/web-builder/1", "#/lab/web-builder/6", "#/lab/web-builder/8", "#/activity/lab-web-builder", "#/activity/wireframe-first", "#/lab/build-your-first-website/1", "#/lab/build-your-first-website/2", "#/lab/build-your-first-website/5", "#/lab/build-your-first-website/7", "#/lab/build-your-first-website/8", "#/activity/lab-build-your-first-website", "#/lab/captain-code", "#/lab/captain-code/1", "#/lab/captain-code/2", "#/lab/captain-code/5", "#/lab/captain-code/6", "#/lab/captain-code/7", "#/lab/captain-code/9", "#/lab/captain-code/10", "#/activity/lab-captain-code", "#/lab/website-builder", "#/lab/website-builder/1", "#/activity/lab-website-builder", "#/activities/coding", "#/lab/dance-party/1", "#/lab/dance-party/5", "#/lab/dance-party/6", "#/activity/3d-buoy-charm", "#/activity/vr-first-contact"]
 TEACHER = ["#/teach", "#/activities", "#/activities/coding",
            "#/moxie", "#/moxie/teach", "#/activity/moxie-03", "#/activity/moxie-13", "#/activity/moxie-16",
            "#/activities/3d-printing", "#/activity/3d-printing-exercise-04", "#/activity/3d-buoy-charm", "#/activity/fix-the-recipe", "#/teach/plans", "#/teach/plans/tpl-maine-coast", "#/activity/vr-first-contact"]
-# Moxie sessions are drafts, so students only see them here by publishing them in memory for the audit.
+# Harbor Circuits sessions are drafts, so students only see them here by publishing them in memory for the audit.
 STUDENT_MOXIE = ["#/moxie", "#/activity/moxie-01", "#/activity/moxie-06", "#/activity/moxie-08", "#/activity/moxie-03", "#/activity/moxie-11", "#/activity/moxie-13", "#/activity/moxie-14", "#/activity/moxie-15", "#/activity/moxie-16"]
 
 async def main():
@@ -170,7 +170,7 @@ async def main():
         await pg.evaluate("STEM.moxieSessions.forEach((s) => { s.pub = 'published'; })")
         for h in STUDENT_MOXIE: await visit(pg, h); await audit(pg, h, F)
         # Go deeper: the punch-out dialog, open.
-        await visit(pg, "#/activity/lab-dance-party"); await pg.locator("a[data-deeper]").first.click(); await pg.wait_for_timeout(250)
+        await visit(pg, "#/activity/lab-dance-party"); await pg.click("#more-about > summary"); await audit(pg, "student activity: everything open", F); await pg.locator("a[data-deeper]").first.click(); await pg.wait_for_timeout(250)
         await audit(pg, "modal: go deeper", F); await pg.keyboard.press("Escape")
         await pg.evaluate("STEM.moxieSessions.forEach((s) => { s.pub = 'draft'; })")
         # The Website Builder: a question with its live preview, then the studio of a built website (the lesson, Predict,
@@ -198,6 +198,7 @@ async def main():
         await visit(pg, "#/teach/plans/tpl-ws-sampler"); await audit(pg, "workshop template", F)
         await visit(pg, f"#/teach/classes/{cid}"); await pg.locator("#class-websites [data-web-open]").first.click(); await pg.wait_for_timeout(300); await audit(pg, "modal: a student's website", F); await pg.keyboard.press("Escape"); await pg.wait_for_timeout(300)
         # The shared modal, open: Add students (with a checked list), Message a class, and Send a note.
+        await visit(pg, "#/teach/classes"); await pg.click("[data-start-workshop]"); await pg.wait_for_timeout(250); await audit(pg, "modal: start a workshop", F); await pg.keyboard.press("Escape"); await pg.wait_for_timeout(200)
         await visit(pg, f"#/teach/classes/{cid}"); await pg.locator("[data-add-students]").first.click(); await pg.wait_for_timeout(250)
         await pg.fill("#ms-names", "Sam P.\nava r.\nx@y.org"); await pg.wait_for_timeout(150); await audit(pg, "modal: add students", F)
         await pg.click("#ms-add"); await pg.wait_for_timeout(300); await audit(pg, "modal: added cards", F); await pg.keyboard.press("Escape"); await pg.wait_for_timeout(300)

@@ -339,7 +339,8 @@
     const done = prof ? list.filter((a) => prof.completedIds.has(a.id)).length : 0;
     // Activities whose primary area is elsewhere but that also fit here (`alsoIn`). Each counts once, in its own area.
     const also = sortActivities(activities.filter((a) => a.area !== id && (a.alsoIn || []).includes(id) && !SE.hiddenForUser(a)));
-    const drafts = user && user.role === "educator" ? SE.content.draftsIn(id).filter((a) => !a.moxie) : [];
+    const unpublished = user && user.role === "educator" ? SE.content.draftsIn(id).filter((a) => !a.moxie) : [];
+    const pilots = unpublished.filter((a) => a.pub === "pilot"), drafts = unpublished.filter((a) => a.pub !== "pilot");
 
     app().innerHTML = `
       <section class="page-top">
@@ -366,8 +367,8 @@
       ${id === "engineering" && SE.moxie.pathwayVisible(user) ? `
         <section class="wrap section">
           <div class="notice notice--row">
-            <p><strong>Moxie: ${esc(STEM.moxie.tagline)}</strong> A 16-session pathway that ends with a device you build for someone.${STEM.moxie.pub === "published" ? "" : ` <span class="muted">(${esc(SE.moxie.PUB[STEM.moxie.pub])}: only educators see this.)</span>`}</p>
-            <a class="btn btn--primary btn--small" href="#/moxie">Open Moxie ${icon("arrowRight")}</a>
+            <p><strong>Harbor Circuits: ${esc(STEM.moxie.tagline)}</strong> A 16-session course that ends with a device you build for someone.${STEM.moxie.pub === "published" ? "" : ` <span class="muted">(${esc(SE.moxie.PUB[STEM.moxie.pub])}: only educators see this.)</span>`}</p>
+            <a class="btn btn--primary btn--small" href="#/moxie">Open Harbor Circuits ${icon("arrowRight")}</a>
           </div>
         </section>` : ""}
       ${area.status === "coming-soon" ? `
@@ -384,6 +385,12 @@
       <section class="wrap section" aria-labelledby="area-also">
         <div class="section__head"><div><span class="eyebrow">From other areas</span><h2 id="area-also">Also fits here</h2></div></div>
         <div class="cards">${also.filter((a) => id !== "coding" || !a.group).map((a) => activityCard(a, prof)).join("")}</div>
+      </section>` : ""}
+      ${pilots.length ? `
+      <section class="wrap section" aria-labelledby="area-pilots">
+        <div class="section__head"><div><span class="eyebrow">Educators only</span><h2 id="area-pilots">STEM Coliseum programs (pilot)</h2></div>
+          <p>Not taught yet. Students see them when you assign the <a href="#/teach/plans/tpl-coliseum-robotics">STEM Coliseum Robotics</a> plan.</p></div>
+        <div class="cards">${pilots.map((a) => activityCard(a, prof)).join("")}</div>
       </section>` : ""}
       ${drafts.length ? `
       <section class="wrap section" aria-labelledby="area-drafts">
@@ -632,11 +639,43 @@
     ? `<details class="block block--fold ${cls}" ${open ? "open" : ""}><summary><h2 id="${id}">${icon(ic)}${title}</h2><span class="toggle-hint" aria-hidden="true"></span></summary>${body}</details>`
     : `<section class="block ${cls}" aria-labelledby="${id}"><h2 id="${id}">${icon(ic)}${title}</h2>${body}</section>`;
 
+  /* A student's page is short: what to do, the button, the steps, and the answer. Everything else (what you'll
+     learn, why it matters, key words, careers, Go deeper, how checks work) moves into one folded section at the end.
+     Safety notes always stay at the top. */
+  function shortenForStudent(user, a) {
+    const main = app().querySelector(".activity-main"), block = (id) => { const h = document.getElementById(id); return h && h.closest(".block, .launch-panel"); };
+    const mission = block("s-mission"), steps = block("s-steps"), launch = block("s-launch"), bar = main.querySelector(".act-bar");
+    let after = main.querySelector(".block--safety") || mission;
+    const place = (el) => { if (el) { after.after(el); after = el; } };
+    if (SE.confidenceBefore) place(SE.confidenceBefore(user, a));
+    if (a.launch.status !== "none") place(launch);
+    const before = block("s-before"), lab = a.launch.status === "lab";
+    if (!lab) place(before);   // materials come before the steps; an in-site lab only needs its computer
+    place(steps);
+    const stuck = block("s-stuck");
+    if (stuck) {   // one line until they need it
+      const d = document.createElement("details");
+      d.className = "block block--fold block--stuck";
+      d.innerHTML = `<summary><h2 id="s-stuck">${icon("question")}Stuck? Try these</h2><span class="toggle-hint" aria-hidden="true"></span></summary>`;
+      stuck.querySelector("h2").remove();
+      d.append(...stuck.childNodes); stuck.replaceWith(d); place(d);
+    }
+    const more = document.createElement("details");
+    more.className = "block block--fold more-about"; more.id = "more-about";
+    more.innerHTML = `<summary><h2>${icon("bulb")}More about this activity</h2><span class="toggle-hint" aria-hidden="true"></span></summary><div class="more-about__body"></div>`;
+    const body = more.lastElementChild;
+    [main.querySelector(".bridge"), lab ? before : null, ...["s-learn", "s-why", "s-career", "s-primm", "s-deeper"].map(block), document.getElementById("checks-guide"), main.querySelector(".next-up")].forEach((el) => el && body.append(el));
+    body.querySelectorAll("details.block--fold").forEach((d) => { d.open = true; });
+    main.insertBefore(more, bar);
+    // A link to something inside the folded section opens it first.
+    app().querySelectorAll('[data-jump]').forEach((l) => l.addEventListener("click", () => { const t = document.getElementById(l.dataset.jump); if (t && more.contains(t)) more.open = true; }, true));
+  }
+
   SE.views.activity = function (user, id) {
     const a = SE.activityById[id];
     if (a && a.moxie && !SE.content.visibleTo(a, user) && SE.moxieClosed) return SE.moxieClosed(user);
     if (!a || !SE.content.visibleTo(a, user)) return SE.views.notFound();
-    if (a.moxie) return SE.views.moxieSession(user, a);   // Moxie sessions have their own layout (views-moxie.js)
+    if (a.moxie) return SE.views.moxieSession(user, a);   // Harbor Circuits sessions have their own layout (views-moxie.js)
     if (a.placeholder) return placeholderPage(a);
     const area = SE.areaById[a.area];
     const isStudent = user && user.role === "student";
@@ -778,11 +817,11 @@
             <ol class="stuck-list">${a.stuck.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
             <p class="muted">Still stuck? Ask a partner, then ask your teacher.</p>
           </section>` : ""}
-          ${a.check ? `
+          ${a.check && !isStudent ? `
           <section class="block block--check" aria-labelledby="s-check">
             <h2 id="s-check">${icon("target")}Show what you know</h2>
             <p>${esc(a.check)}</p>
-            ${isStudent ? `<p class="muted">You can say it out loud to your teacher or a partner, or write it in your debrief below.</p>` : `<p class="muted">Students can show this out loud, by demonstrating it, or in writing. A quick listen while you walk the room is enough.</p>`}
+            ${`<p class="muted">Students can show this out loud, by demonstrating it, or in writing. A quick listen while you walk the room is enough.</p>`}
           </section>` : ""}
           ${a.next && SE.activityById[a.next] ? `<p class="next-up">${icon("arrowRight")}<span><strong>Next up:</strong> <a href="#/activity/${a.next}">${esc(SE.activityById[a.next].title)}</a></span></p>` : ""}
           ${launchPanel(a, "s-launch", user)}
@@ -814,12 +853,12 @@
             ${factsList(a)}
             ${quickLaunch(a)}
           </div>
-          ${user && user.role === "educator" ? SE.views.activityClassBox(user, a) : ""}
+          ${user && user.role === "educator" ? SE.views.activityClassBox(user, a) + SE.nextClassBox(a) : ""}
           <div class="block"><h2>Before you launch</h2>${requirementsList(a, isStudent)}</div>
         </aside>
       </div>
 
-      ${related.length ? `
+      ${related.length && !isStudent ? `
       <section class="wrap section" aria-labelledby="related-title">
         <div class="section__head">
           <div><span class="eyebrow">More in ${esc(area.short)}</span><h2 id="related-title">More activities like this</h2></div>
@@ -828,6 +867,7 @@
         <div class="cards">${related.map((r) => activityCard(r, prof)).join("")}</div>
       </section>` : ""}`;
 
+    if (isStudent) shortenForStudent(user, a);
     const st2 = document.getElementById("simple-toggle");
     if (st2) st2.addEventListener("click", () => {
       try { localStorage.setItem("stem207.simple", simple ? "0" : "1"); } catch (e) { /* private mode: this page only */ }
@@ -910,7 +950,7 @@
       </section>`;
   };
 
-  /* A page that exists but isn't open to this person yet (for example Moxie before a teacher assigns it).
+  /* A page that exists but isn't open to this person yet (for example Harbor Circuits before a teacher assigns it).
      Says why and where to go instead of "not found". */
   SE.views.notOpen = function ({ title, text, href = "#/", label = `Back to ${SE.homeLabel() === "Home" ? "home" : SE.homeLabel()}`, ic = "lock" }) {
     app().innerHTML = `

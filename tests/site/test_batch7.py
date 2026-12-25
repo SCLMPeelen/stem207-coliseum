@@ -28,7 +28,7 @@ async def main():
     ok("8 grades 6–8 missions: on their stage, complete fields, links resolve", not bad, bad)
     ok("every stage 1–7 has a grades 6–8 mission", await pg.evaluate("STEM.pathway.every(s => s.activities.some(id => (SE.activityById[id]||{}).track === '6-8'))"))
     for aid in TRACK:
-        await pg.goto(S + f"#/activity/{aid}"); await pg.wait_for_timeout(250)
+        await pg.goto(S + f"#/activity/{aid}"); await pg.wait_for_timeout(250); await pg.evaluate("document.querySelectorAll('#more-about').forEach((d) => { d.open = true; })")
         t = await pg.inner_text("#app")
         ok(f"{aid}: page renders with why, steps, done-when", "Why it matters" in t and "You're done when" in t and await pg.locator("#s-steps").count() == 1)
     await pg.goto(S + "#/activity/noreaster-alerts"); await pg.wait_for_timeout(300)

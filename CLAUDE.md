@@ -1,7 +1,7 @@
 # STEM 207: working notes for Claude
 
-STEM learning site for grades 2–8, branded **STEM 207** (Maine theme), co-branded with STEM Coliseum. Mission, exact wording: **"Keep the humanity in technology."**
-Live: https://mattjones1.github.io/stem_207/ (GitHub Pages from `main` of `mattjones1/stem_207`). **Pushing `main` deploys in about a minute.**
+STEM learning site for grades 2–12, branded **STEM 207** (Maine theme), co-branded with STEM Coliseum. Mission, exact wording: **"Keep the humanity in technology."**
+**This is STEM Coliseum's copy** (`SCLMPeelen/stem207-coliseum`), not live yet. The original is https://mattjones1.github.io/stem_207/ by Matt Jones; never push there or use its database. Publishing is off until `docs/coliseum.md` is done.
 
 ## Rules that always apply
 - **The site is free.** A paid version is shelved on the `paid-site` branch (tag `paid-shelved-2026-10`). Don't bring paid code (access, tiers, locks, pricing, families) to `main` unless the user asks to resume it.
@@ -33,7 +33,8 @@ Live: https://mattjones1.github.io/stem_207/ (GitHub Pages from `main` of `mattj
 | Activities, labs, the content linter, standards, simple words, Go deeper, the importer, Coliseum VR workshops | `docs/content.md` |
 | Student checks (Pass / Try again), XP, Home, class rewards | `docs/students.md` |
 | Dashboard, classes, Learning Plans, templates, the shared modal | `docs/educators.md` |
-| The Moxie ESP32 course | `docs/moxie.md` |
+| The Harbor Circuits ESP32 course | `docs/moxie.md` |
+| Accounts, invites, workshops, reports, privacy, publishing | `docs/coliseum.md` |
 | Brand, Chromebook layout, wording, donations | `docs/site.md` (and `brand/BRAND.md` for brand work) |
 | Coding categories (**planning only by default**) | `planning/CODING_CATEGORIES.md` |
 
@@ -53,5 +54,4 @@ When a change adds a field, route, rule, or test, update that doc in the same co
 - `python3 tools/build_single_file.py` refreshes the offline copy (`dist/STEM 207.html`, not committed). Run it before pushing so the offline copy matches the site.
 
 ## Ship
-`/ship` runs the routine. By hand: full local tests → `build_single_file.py` → commit on `main` with a message that says what changed and why → push (this deploys).
-- The remote is `https://github.com/mattjones1/stem_207.git` (if it ever shows `stem_explorer`, `git remote set-url origin` with that URL).
+Work on a branch or `staging`, let the Tests workflow pass, then merge to `main`. `publish.yml` publishes only after every test passes, and only when the `PUBLISH` variable is on.

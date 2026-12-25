@@ -30,8 +30,8 @@ async def main():
     for id in IDS:
         miss = await pg.evaluate(f"(() => {{ const a = SE.activityById['{id}']; return {FIELDS}.filter((k) => !a || a[k] == null || (Array.isArray(a[k]) && !a[k].length)); }})()")
         ok(f"{id}: every field is filled", not miss, miss)
-    rule = await pg.evaluate(f"{IDS}.map((id) => SE.activityById[id]).every((a) => a.area === '3d-printing' && a.grades.join() === '4-5,6-8' && a.time.core[1] === 90 && a.access.supervision && a.launch.url.startsWith('https://www.tinkercad.com') && a.equipment.includes('printer3d') && SE.content.isPublished(a))")
-    ok("3D: grades 4–8, 90 minutes, supervised, Tinkercad, 3D printer, published", rule)
+    rule = await pg.evaluate(f"{IDS}.map((id) => SE.activityById[id]).every((a) => a.area === '3d-printing' && a.grades.join().startsWith('4-5,6-8') && a.time.core[1] === 90 && a.access.supervision && a.launch.url.startsWith('https://www.tinkercad.com') && a.equipment.includes('printer3d') && SE.content.isPublished(a))")
+    ok("3D: grades 4 and up, 90 minutes, supervised, Tinkercad, 3D printer, published", rule)
     ok("3D: the three chain with next", await pg.evaluate("SE.activityById['3d-buoy-charm'].next === '3d-trail-marker' && SE.activityById['3d-trail-marker'].next === '3d-fix-it-clip'"))
     ok("3D: teacher notes say to check Tinkercad before class", await pg.evaluate(f"{IDS}.every((id) => SE.activityById[id].teacherNotes.some((n) => /before class/.test(n)))"))
     ok("3D: placeholders 4 and 5 stay drafts", await pg.evaluate("['3d-printing-exercise-04', '3d-printing-exercise-05'].every((id) => SE.activityById[id] && SE.activityById[id].placeholder && !STEM.activities.includes(SE.activityById[id]))"))
@@ -45,10 +45,12 @@ async def main():
     await go(pg, "#/activity/3d-trail-marker")
     t = await pg.inner_text("#app")
     ok("student: activity page shows the mission, done-when, and the Tinkercad launch", "Katahdin" in t and "You're done when" in t and await pg.locator('a[href="https://www.tinkercad.com/"]').count() >= 1)
+    await pg.evaluate("document.querySelectorAll('#more-about, .debrief-more').forEach((d) => { d.open = true; })"); 
     ok("student: Go deeper with a Tinkercad lessons card", await pg.locator("#s-deeper").count() == 1 and "Tinkercad lessons" in await pg.inner_text(".deeper__links"))
 
     # Go deeper punch-out
     await go(pg, "#/activity/lab-dance-party")
+    await pg.evaluate("document.querySelectorAll('#more-about, .debrief-more').forEach((d) => { d.open = true; })"); 
     ok("Go deeper: challenge mentions the new lab levels", "Go deeper levels" in await pg.inner_text(".deeper__challenge"))
     ok("Go deeper: link cards say they open in a new tab", await pg.locator("a[data-deeper]").count() == 2 and "opens in a new tab" in (await pg.inner_text(".deeper__links")).lower())
     card = pg.locator("a[data-deeper]").first

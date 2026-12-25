@@ -7,7 +7,7 @@
 const fs = require("fs"), path = require("path");
 const ROOT = path.resolve(__dirname, "../..");
 global.window = {};
-["areas", "activities", "pathway", "moxie-content", "moxie", "drafts-3d-printing", "imported", "deeper", "templates", "progression"].forEach((f) => require(path.join(ROOT, "assets/js/data", `${f}.js`)));
+["areas", "activities", "pathway", "moxie-content", "moxie", "drafts-3d-printing", "imported", "coliseum", "deeper", "templates", "progression"].forEach((f) => require(path.join(ROOT, "assets/js/data", `${f}.js`)));
 const STEM = window.STEM;
 const R = [];
 const ok = (n, c, x = "") => { R.push(!!c); console.log((c ? "PASS " : "FAIL ") + n, c ? "" : x); };
@@ -27,7 +27,7 @@ const progHits = flat([(P.ranks || []).map((r) => [r.name, r.motto]), (P.patches
 ok("rank mottos and patch names are clean", !progHits.length, progHits.join("; "));
 
 // Visible strings in the views: text between > and <, and toast/heading strings. Comments are skipped.
-const VIEWS = ["views-library.js", "views-student.js", "views-teacher.js", "views-plans.js", "views-moxie.js", "views-auth.js", "base.js", "certificate.js", "main.js", "labs/lab-shell.js"]
+const VIEWS = ["views-library.js", "views-student.js", "views-teacher.js", "views-plans.js", "views-moxie.js", "views-auth.js", "base.js", "certificate.js", "main.js", "views-coliseum.js", "labs/lab-shell.js"]
   .map((f) => path.join(ROOT, "assets/js", f)).filter((f) => fs.existsSync(f));
 const viewHits = [];
 VIEWS.forEach((f) => {

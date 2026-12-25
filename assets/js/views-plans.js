@@ -29,7 +29,7 @@
   const stepsOf = (p) => (p.steps || []).filter((s) => s.kind === "mission" && s.activityId)
     .map((s) => ({ id: s.id, kind: "mission", activityId: s.activityId, required: s.required !== false, note: s.note || s.bridge || null, missionVersion: s.missionVersion }));
   const actOf = (s) => SE.activityById[s.activityId] || null;
-  /* Student minutes [low, high], or null when the activity has no time yet (Moxie, until its pilot). */
+  /* Student minutes [low, high], or null when the activity has no time yet (Harbor Circuits, until its pilot). */
   const range = (a) => (a.time && a.time.core ? a.time.core : a.duration ? [a.duration, a.duration] : null);
 
   function totals(steps) {
@@ -85,7 +85,7 @@
       const a = actOf(s);
       if (!a) { out.push(`Activity ${i + 1} no longer exists. Remove it.`); return; }
       if (!s.required) return;
-      // Published activities and pilot sessions (Moxie) can be required; drafts can't.
+      // Published activities and pilot sessions (Harbor Circuits) can be required; drafts can't.
       if (!SE.content.assignable(a)) out.push(`${a.title} isn't ready for students yet. Make it optional or remove it.`);
       else if (SE.content.readiness(a) === "missing-resource") out.push(`${a.title} has no resource yet. Make it optional or remove it.`);
     });
