@@ -26,6 +26,11 @@ mark = (ROOT / "assets/img/brand/stem207-mark.svg").read_text(encoding="utf-8")
 import urllib.parse
 html = html.replace('href="assets/img/brand/stem207-mark.svg"', 'href="data:image/svg+xml,' + urllib.parse.quote(mark) + '"')
 
+# Put the STEM Coliseum logo inside the file, so it shows with no assets folder beside it.
+import base64
+logo = "assets/img/brand/coliseum/stem-coliseum.png"
+html = html.replace(logo, "data:image/png;base64," + base64.b64encode((ROOT / logo).read_bytes()).decode())
+
 out = ROOT / "dist" / "STEM 207.html"
 out.parent.mkdir(exist_ok=True)
 out.write_text(html, encoding="utf-8")

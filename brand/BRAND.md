@@ -29,7 +29,7 @@ Sources: the *STEM 207 Brand Guide v1.0* (October 2026, `brand/STEM207_Brand_Gui
 | --- | --- |
 | Top of every page | A white brand row: the STEM 207 logo (links home), "powered by", and a large full-color STEM Coliseum logo that links to the STEM Coliseum and Learning Center website, https://stem-coliseum.odoo.com/ (new tab) |
 | Header | The navigation, under the brand row |
-| Footer | The STEM Coliseum and Learning Center logo on a white plate (links to the STEM Coliseum site), "STEM 207 is a program of STEM Coliseum and Learning Center", STEM • SPORT • LEARN, and the STEM 207 mission |
+| Footer | The STEM Coliseum logo (STEM • SPORT • LEARN) on a white plate (links to the STEM Coliseum site), "STEM 207 is a program of STEM Coliseum and Learning Center", STEM • SPORT • LEARN, and the STEM 207 mission |
 | Sign-in card | "Powered by" + the STEM Coliseum logo (links to the STEM Coliseum site) |
 | Certificates | The STEM 207 logo, then "Powered by" + the STEM Coliseum logo |
 
