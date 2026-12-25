@@ -17,8 +17,8 @@
  * Decide with the board who receives donations before filling this in. The card never says they're tax-deductible.
  */
 window.STEM207_CONFIG = {
-  supabaseUrl: "",
-  supabaseKey: "",  // empty = local mode; add STEM Coliseum's own project here, never the original site's
+  supabaseUrl: "https://ehpjkajnmmaavkfuztux.supabase.co",
+  supabaseKey: "sb_publishable_sgIsZWfTFS51iAxJvTdlZA_VIEHEWEk",  // STEM Coliseum's own project (public key). Both empty = local mode
   privacyEmail: "",        // who parents write to; shown on #/privacy (empty: the mailing address)
   privacyReviewed: false,  // true removes "Draft" from the privacy page, once it has been reviewed
   donate: { venmo: "", qr: "assets/img/donate-venmo.png" }

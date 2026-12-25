@@ -6,7 +6,7 @@ What this copy adds to Matt Jones's STEM 207, and how to turn it on. Read before
 1. **Agreement.** STEM Coliseum's board and Matt settle ownership in writing.
 2. **Database.** Make a Supabase project owned by STEM Coliseum. In its SQL Editor, run `supabase/schema.sql` once (it already includes every update). Never use the original site's project.
 3. **First invite.** In the SQL Editor: `select public.make_first_invite('Luke');`. The code works once, for 14 days, and makes that person a site admin.
-4. **Connect.** Put the project URL and **publishable** key in `assets/js/config.js`. Never a secret or `service_role` key.
+4. **Connect.** Done: `assets/js/config.js` has the `stem207-coliseum` project URL and **publishable** key. Never a secret or `service_role` key. The one-file preview ignores them and stays in local mode.
 5. **Email links.** Supabase → Authentication → URL Configuration: set the Site URL and add the site's address to Redirect URLs, or password resets won't come back here. Supabase's built-in email is for testing; set up your own SMTP before real use.
 6. **Nightly cleanup.** Turn on `pg_cron` (Database → Extensions), then run `supabase/update-14-coliseum.sql` again. Without it, the 12-month rule on the privacy page isn't kept.
 7. **Privacy.** Have the privacy page (`SE.views.privacy`) and COPPA, FERPA, and Maine student-data rules reviewed. Then set `privacyEmail` and `privacyReviewed: true` in `config.js`.
