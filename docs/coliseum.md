@@ -8,7 +8,7 @@ What this copy adds to Matt Jones's STEM 207, and how to turn it on. Read before
 3. **First invite.** In the SQL Editor: `select public.make_first_invite('Luke');`. The code works once, for 14 days, and makes that person a site admin.
 4. **Connect.** Done: `assets/js/config.js` has the `stem207-coliseum` project URL and **publishable** key. Never a secret or `service_role` key. The one-file preview ignores them and stays in local mode.
 5. **Email links.** Supabase → Authentication → URL Configuration: set the Site URL and add the site's address to Redirect URLs, or password resets won't come back here. Supabase's built-in email is for testing; set up your own SMTP before real use.
-6. **Nightly cleanup.** Turn on `pg_cron` (Database → Extensions), then run `supabase/update-14-coliseum.sql` again. Without it, the 12-month rule on the privacy page isn't kept.
+6. **Nightly cleanup.** Done December 29, 2026 (`cron.job` `stem207-cleanup`, 07:15 UTC). To set it up on a new project: turn on `pg_cron` (Database → Extensions), then run `supabase/update-14-coliseum.sql` again. Without it, the 12-month rule on the privacy page isn't kept.
 7. **Privacy.** Have the privacy page (`SE.views.privacy`) and COPPA, FERPA, and Maine student-data rules reviewed. Then set `privacyEmail` and `privacyReviewed: true` in `config.js`.
 8. **Publish.** On since December 25, 2026, for testing: `PUBLISH` is `true`, and `main` goes to https://sclmpeelen.github.io/stem207-coliseum/ after every test passes.
 9. **Open it up.** After steps 1, 5, 6, and 7, remove the `noindex` line in `index.html` so search engines can list the site.

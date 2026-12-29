@@ -19,7 +19,7 @@
 window.STEM207_CONFIG = {
   supabaseUrl: "https://ehpjkajnmmaavkfuztux.supabase.co",
   supabaseKey: "sb_publishable_sgIsZWfTFS51iAxJvTdlZA_VIEHEWEk",  // STEM Coliseum's own project (public key). Both empty = local mode
-  privacyEmail: "",        // who parents write to; shown on #/privacy (empty: the mailing address)
+  privacyEmail: "info@stemcoliseum.org",        // who parents write to; shown on #/privacy (empty: the mailing address)
   privacyReviewed: false,  // true removes "Draft" from the privacy page, once it has been reviewed
   donate: { venmo: "", qr: "assets/img/donate-venmo.png" }
 };

@@ -16,7 +16,7 @@
      Keep this true: when the site starts or stops saving something, change this page in the same commit. */
   SE.views.privacy = function () {
     const mail = String(cfg.privacyEmail || "").trim();
-    const contact = mail ? `<a href="mailto:${esc(mail)}">${esc(mail)}</a>` : "your child's teacher or instructor, or STEM Coliseum and Learning Center, 364 Maine Mall Rd #66, South Portland, Maine";
+    const contact = mail ? `<a href="mailto:${esc(mail)}">${esc(mail)}</a>` : "your child's teacher or instructor";
     app().innerHTML = `
       <section class="page-top"><div class="wrap page-top__inner">
         <div class="backbar">${SE.backLink("#/", "Back")}</div>
@@ -25,6 +25,8 @@
       </div></section>
       <div class="wrap section prose-page">
         ${cfg.privacyReviewed ? "" : `<p class="notice"><strong>Draft.</strong> STEM Coliseum is still reviewing this page. It isn't a final policy yet.</p>`}
+        <section class="block"><h2>Who runs this site</h2>
+          <p>STEM Coliseum and Learning Center of Maine, a nonprofit. 364 Maine Mall Rd #66, South Portland, Maine. Phone: 207-298-5855.${mail ? ` Email: ${contact}.` : ""}</p></section>
         <section class="block"><h2>What we save about a student</h2>
           <ul class="bullets">
             <li><span>A display name: a first name and last initial, or a made-up name in workshops.</span></li>
@@ -33,6 +35,10 @@
             <li><span>Their work: activities opened and finished, lab levels, written answers, how sure they feel, and websites they build here.</span></li>
             <li><span>Their teacher's checks and notes.</span></li>
           </ul></section>
+        <section class="block"><h2>What we use it for</h2>
+          <p>To let students sign in, save their work, show teachers how they're doing, and fix problems. We don't use it for ads, and we don't build a picture of a student for anything but their learning here.</p></section>
+        <section class="block"><h2>What we save about a teacher</h2>
+          <p>Name, email, password (scrambled, so we can't read it), classes, plans, notes, and problem reports.</p></section>
         <section class="block"><h2>What we don't ask for</h2>
           <p>We don't ask students for a last name, email, password, birthday, address, phone number, or photo. We remind students not to type these in their answers. If one slips in, the teacher can have that student's record removed.</p>
           <p>There are no ads, and we don't sell student information.</p></section>
@@ -45,6 +51,7 @@
             <li><span>Reports for grants use totals only, with no names.</span></li>
           </ul></section>
         <section class="block"><h2>How long we keep it</h2>
+          <p>Only as long as a class needs it for learning. A cleanup runs every night.</p>
           <ul class="bullets">
             <li><span><strong>Workshop classes</strong> delete themselves on the date set when they start, with all the students' work.</span></li>
             <li><span><strong>Other classes</strong> are deleted after 12 months with no activity, or sooner if the teacher deletes them.</span></li>
@@ -55,8 +62,13 @@
         <section class="block"><h2>Other companies</h2>
           <p>Saved work is stored with Supabase, our database company. Google supplies the site's fonts, so your browser connects to Google when a page loads.</p>
           <p>Some activities open another website, like Scratch or Tinkercad, in a new tab. Those sites have their own privacy rules.</p></section>
+        <section class="block"><h2>How we protect it</h2>
+          <p>The site uses a secure connection. Each teacher can open only their own classes. Wrong class codes and wrong picture tries are limited. No system is perfect, so we save as little as we can.</p></section>
+        <section class="block"><h2>Schools</h2>
+          <p>If a school asks us to delete its students' information, we do it within 45 days.</p></section>
         <section class="block"><h2>Parents and guardians</h2>
-          <p>You can ask to see what we have about your child, fix it, or have it deleted. You can also ask us to stop collecting more. Contact ${contact}.</p></section>
+          <p>You can ask to see what we have about your child, fix it, or have it deleted. You can also ask us to stop collecting more. Contact ${contact}${mail ? "" : ", or call or write to us at the address above"}.</p></section>
+        <p class="muted">Last changed December 29, 2026.</p>
       </div>`;
   };
 
