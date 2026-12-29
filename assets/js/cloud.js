@@ -81,7 +81,9 @@
     auth: readAuth,
 
     async signUp(email, password, name, invite) {
-      const r = await http("POST", "/auth/v1/signup", { body: { email, password, data: { name, invite } } });
+      // The confirmation link comes back to this page (the address must be in Supabase's Redirect URLs).
+      const back = location.origin + location.pathname;
+      const r = await http("POST", `/auth/v1/signup?redirect_to=${encodeURIComponent(back)}`, { body: { email, password, data: { name, invite } } });
       if (r && r.access_token) return { session: saveSession(r) };
       return { needsConfirm: true };
     },

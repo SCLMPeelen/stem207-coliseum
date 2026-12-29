@@ -225,7 +225,7 @@
     const reset = q.get("type") === "recovery" && q.get("access_token");
     if (reset) SE.recovery = reset;
     history.replaceState(null, "", location.pathname + location.search + (reset ? "#/reset" : "#/signin/educator"));
-    const say = q.has("error_description") ? "That link has expired or was already used. Ask for a new one." : reset ? "" : "Email confirmed. Sign in to start.";
+    const say = q.has("error_description") ? "That email link was already used or has expired. Try signing in. If that doesn't work, ask for a new password link." : reset ? "" : "Email confirmed. Sign in to start.";
     if (say) SE.store.ready.then(() => setTimeout(() => SE.toast(say), 300));
   })();
   SE.paintBrand();

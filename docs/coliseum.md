@@ -16,7 +16,7 @@ What this copy adds to Matt Jones's STEM 207, and how to turn it on. Read before
 ## What's different
 - **Class codes:** a word plus 5 random characters. The server pauses a connection after 40 wrong codes in 10 minutes. **New class code** on the class page replaces one.
 - **Picture codes:** 5 wrong tries pause a student for 10 minutes; 20 in a day lock them until the teacher sets **New pictures**.
-- **Teacher accounts:** invite-only, enforced by the sign-up trigger in the database. Site admins see **Invite a teacher** on Classes.
+- **Teacher accounts:** invite-only, enforced by the sign-up trigger in the database. Site admins see **Invite a teacher** on Classes. After sign-up the teacher sees "Check your email"; the emailed link works once and returns to the site (`redirect_to`), so the site's address must be in Supabase's Redirect URLs.
 - **Forgot password:** `#/forgot` and `#/reset` (cloud mode only).
 - **Workshops:** Classes → **Start a workshop**. Made-up animal names, login cards, and a delete date counted from the workshop's last day (`classes.expires_at`).
 - **Report (no names):** a CSV of totals per class and activity (`SE.report`). Confidence averages need 5 or more students. Workshops take their data with them, so download first.

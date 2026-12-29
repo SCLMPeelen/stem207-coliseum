@@ -782,7 +782,7 @@
         if (!cleanCode(invite)) return { ok: false, field: "invite", error: "Enter the invite code from STEM Coliseum." };
         try {
           const r = await SE.cloud.signUp(email, password, name, cleanCode(invite));
-          if (r.needsConfirm) return { ok: false, field: "email", error: "Almost done: check your email for a link to confirm your account, then sign in." };
+          if (r.needsConfirm) return { ok: false, needsConfirm: true, email };
           await loadEducator(r.session.user);
           const cls = { id: SE.uid("cls"), name: String(className || "").trim() || `${name}'s class`, code: cloudCode(), educatorId: r.session.user.id, createdAt: Date.now() };
           db.classes.push(cls);

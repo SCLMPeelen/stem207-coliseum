@@ -1350,7 +1350,7 @@ body.has-overlay { overflow: hidden; }
 .mission-log__answer { font-size: 1.05rem; padding-left: .9rem; border-left: 3px solid var(--line); }
 
 /* ───────── Educator dashboard ───────── */
-.page-top--teach .page-top__inner { padding-bottom: 0; }
+.page-top--teach .page-top__inner { padding-bottom: .9rem; }
 .teach-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
 .teach-head h1 { font-size: var(--step-3); }
 .teach-head__tools { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }

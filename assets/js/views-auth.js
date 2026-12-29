@@ -347,12 +347,27 @@
         password: document.getElementById("su-pw").value
       });
       btn.disabled = false;
+      if (res.needsConfirm) return confirmSent(res.email);
       if (!res.ok) return showError({ invite: "su-invite", name: "su-name", email: "su-email", password: "su-pw" }[res.field], res.error);
       SE.toast(`Welcome, ${res.educator.name}. Your class code is ${res.cls.code}.`);
       location.hash = `#/teach/classes/${res.cls.id}`;
       SE.route(true);
     });
   };
+
+  /* The account exists, but Supabase waits for the teacher to open the link it emailed. */
+  function confirmSent(email) {
+    app().innerHTML = shell(`
+      <h1 tabindex="-1">Check your email</h1>
+      <p role="status">Your account is made. We sent a link to <strong>${esc(email)}</strong>.</p>
+      <ol>
+        <li>Open the email and press the link <strong>once</strong>. It only works one time.</li>
+        <li>Come back here and sign in.</li>
+      </ol>
+      <p class="muted">No email after a few minutes? Look in your spam folder.</p>
+      <a class="btn btn--primary btn--big" href="#/signin/educator">Go to sign in</a>`);
+    app().querySelector("h1").focus();
+  }
 
   function bindPwToggle() {
     app().querySelectorAll(".pw-toggle").forEach((b) => b.addEventListener("click", () => {
