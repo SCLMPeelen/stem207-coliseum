@@ -66,13 +66,18 @@ async def local(b):
     # Educator activity pages: next class, pilots
     n = await pg.evaluate("SE.nextClasses().length")
     await go(pg, L + "#/activity/lab-captain-code"); ok("educators see the next class while one is coming up", (await pg.locator(".next-class").count() == 1) == (n > 0 and await pg.evaluate("SE.nextClasses().some((c) => c.activities.includes('lab-captain-code'))")))
-    await go(pg, L + "#/activities/engineering"); ok("the six pilots are listed for educators", await pg.locator("#area-pilots").count() == 1 and await pg.evaluate("STEM.coliseumActivities.length") == 6)
+    await go(pg, L + "#/activities/engineering"); ok("added activities are off the category page, behind one link", await pg.locator(".coliseum-link").count() == 1 and await pg.locator(".cards a[href^='#/activity/col-']").count() == 0)
+    await go(pg, L + "#/activities/coliseum"); n_added = await pg.evaluate("STEM.coliseumActivities.length")
+    ok("the STEM Coliseum page lists every added activity once, by course, with a source", await pg.locator(".cl-acts a").count() == n_added and await pg.get_by_text("Source:", exact=True).count() == await pg.evaluate("STEM.coliseumCourses.length"), n_added)
+    ok("every added activity names its source, and no original does", await pg.evaluate("STEM.coliseumActivities.every((a) => SE.sourceNote(a).includes('Where this came from')) && STEM.activities.every((a) => !SE.sourceNote(a))"))
+    ok("every added plan is in its own group and can be assigned", await pg.evaluate("(() => { const t = STEM.pathwayTemplates.filter((t) => t.group === 'coliseum'); return t.length === STEM.coliseumCourses.length && t.every((x) => SE.plans.stepsOf(x).every((s) => SE.store.assignable(SE.activityById[s.activityId]))); })()"))
     await go(pg, L + "#/activity/col-combat-weight"); t = await pg.inner_text("#app"); ok("a pilot opens with its parts table", "Chassis: 130 g" in t and "Teacher notes" in t)
     await go(pg, L + "#/teach/plans/tpl-coliseum-robotics"); ok("the STEM Coliseum Robotics plan can be used", "STEM Coliseum Robotics" in await pg.inner_text("#app"))
     ok("every step of that plan can be assigned", await pg.evaluate("SE.plans.stepsOf(SE.plans.template('tpl-coliseum-robotics')).every((s) => SE.store.assignable(SE.activityById[s.activityId]))"))
 
     # Student: short page, confidence, no sign-up links
     await pg.evaluate("SE.store.signOut()"); st = cls["students"][0]
+    await go(pg, L + "#/activities/coliseum"); ok("the STEM Coliseum page is for teachers", await pg.locator(".cl-acts").count() == 0)
     await student(pg, L, code.lower()[:4] + " " + code[4:], st["n"], st["p"])
     ok("a code typed in lowercase with a space still works", await pg.evaluate("(SE.store.currentUser() || {}).role") == "student", pg.url)
     await go(pg, L + "#/activity/lab-captain-code", 700)

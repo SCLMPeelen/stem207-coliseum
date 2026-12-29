@@ -22,7 +22,7 @@ STEM learning site for grades 2–12 (the header and sign-in page say K–12 at 
 
 ## Where things are
 - Static vanilla JS/CSS, no framework and no build step. Hash router in `assets/js/main.js`. Globals: `window.SE` (app) and `window.STEM` (data). Script order is set in `index.html`, and **every new JS file needs its own `<script>` tag there.**
-- `assets/js/data/`: `activities.js` (the library), `pathway.js`, `areas.js` (categories, skills, equipment), `progression.js` (XP, ranks, patches), `templates.js`, `standards.js`, `moxie*.js`, `deeper.js`.
+- `assets/js/data/`: `activities.js` (the library), `pathway.js`, `areas.js` (categories, skills, equipment), `progression.js` (XP, ranks, patches), `templates.js`, `standards.js`, `moxie*.js`, `deeper.js`, and `coliseum*.js` (activities STEM Coliseum added; kept separate, each with a source: `docs/coliseum-sources.md`).
 - `assets/js/store.js`: `SE.store`, with the same API in local mode (localStorage) and cloud mode (Supabase through `cloud.js`). `game.js`: the event log becomes a progress profile (`SE.game.profile`). `labs/`: in-site labs on the shared `lab-shell.js`.
 - `supabase/schema.sql` plus `update-N-*.sql` for changes. `planning/` holds plans and audits. `missions/` holds Markdown teaching packs.
 

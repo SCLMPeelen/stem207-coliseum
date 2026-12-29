@@ -295,6 +295,7 @@
 
   /* ───────── Activities: the categories, then search (students and educators share this page) ───────── */
   SE.views.activities = function (user, id) {
+    if (id === "coliseum") return SE.views.coliseumLibrary(user);
     if (id) return SE.views.area(user, id);
     const isStudent = user && user.role === "student";
     const prof = isStudent ? SE.game.profile(user.id) : null;
@@ -312,6 +313,7 @@
         </div>
       </section>
       ${areasSection(prof, "Categories")}
+      ${user && user.role === "educator" ? SE.coliseumLink() : ""}
       ${librarySection(user, prof)}`;
     bindLibrary(prof);
   };
@@ -340,7 +342,7 @@
     // Activities whose primary area is elsewhere but that also fit here (`alsoIn`). Each counts once, in its own area.
     const also = sortActivities(activities.filter((a) => a.area !== id && (a.alsoIn || []).includes(id) && !SE.hiddenForUser(a)));
     const unpublished = user && user.role === "educator" ? SE.content.draftsIn(id).filter((a) => !a.moxie) : [];
-    const pilots = unpublished.filter((a) => a.pub === "pilot"), drafts = unpublished.filter((a) => a.pub !== "pilot");
+    const pilots = unpublished.filter((a) => a.course), drafts = unpublished.filter((a) => !a.course);
 
     app().innerHTML = `
       <section class="page-top">
@@ -386,12 +388,7 @@
         <div class="section__head"><div><span class="eyebrow">From other areas</span><h2 id="area-also">Also fits here</h2></div></div>
         <div class="cards">${also.filter((a) => id !== "coding" || !a.group).map((a) => activityCard(a, prof)).join("")}</div>
       </section>` : ""}
-      ${pilots.length ? `
-      <section class="wrap section" aria-labelledby="area-pilots">
-        <div class="section__head"><div><span class="eyebrow">Educators only</span><h2 id="area-pilots">STEM Coliseum programs (pilot)</h2></div>
-          <p>Not taught yet. Students see them when you assign the <a href="#/teach/plans/tpl-coliseum-robotics">STEM Coliseum Robotics</a> plan.</p></div>
-        <div class="cards">${pilots.map((a) => activityCard(a, prof)).join("")}</div>
-      </section>` : ""}
+      ${pilots.length ? SE.coliseumLink(pilots.length, area.name) : ""}
       ${drafts.length ? `
       <section class="wrap section" aria-labelledby="area-drafts">
         <div class="section__head"><div><span class="eyebrow">Educators only</span><h2 id="area-drafts">Drafts (${drafts.length})</h2></div>
@@ -830,6 +827,7 @@
           <section class="block block--reflect" aria-labelledby="s-reflect">
             <h2 id="s-reflect">${icon("question")}Think about it</h2><p>${esc(a.reflect)}</p>
           </section>`}
+          ${SE.sourceNote(a)}
           ${!user || user.role !== "educator" ? "" : `
           <details class="block teacher-notes" open>
             <summary><h2>${icon("clipboard")}Teacher notes</h2><span class="toggle-hint" aria-hidden="true"></span></summary>

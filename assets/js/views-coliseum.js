@@ -330,4 +330,48 @@
       downloadReport(one ? [one] : real.length ? real : all);
     }
   });
+
+  /* ───────── Added by STEM Coliseum: its own page, and a source on every activity ───────── */
+  const KIND = { guide: "From a STEM Coliseum lesson", new: "New for this site" };
+  const courseOf = (a) => (STEM.coliseumCourses || []).find((c) => c.id === a.course);
+  const links = (c) => (c.links || []).map(([t, u]) => ` <a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}<span class="visually-hidden"> (opens in a new tab)</span></a>`).join(" ·");
+
+  SE.sourceNote = (a) => {
+    const c = courseOf(a);
+    return c ? `
+      <section class="block source-note" aria-labelledby="s-source">
+        <h2 id="s-source">${icon("clipboard")}Where this came from</h2>
+        <p><strong>Added by STEM Coliseum, ${esc(c.added)}.</strong> ${esc(c.from)}.${links(c)}</p>
+      </section>` : "";
+  };
+
+  SE.coliseumLink = (n, area) => `
+      <section class="wrap section">
+        <div class="notice coliseum-link"><p><strong>Added by STEM Coliseum:</strong> ${n ? `${n} more ${esc(area)} activities` : `${STEM.coliseumActivities.length} activities in ${STEM.coliseumCourses.length} courses`}, kept on their own page. Students see them only when you assign the plan.</p>
+          <a class="btn btn--primary btn--small" href="#/activities/coliseum">Open the page ${icon("arrowRight")}</a></div>
+      </section>`;
+
+  SE.views.coliseumLibrary = function (user) {
+    if (!user || user.role !== "educator") return SE.views.notOpen({ title: "This page is for teachers", text: "Your teacher can give you these activities." });
+    app().innerHTML = `
+      <section class="page-top"><div class="wrap page-top__inner">
+        <div class="backbar">${SE.backLink("#/activities", "Activities")}</div>
+        <h1 tabindex="-1">Added by STEM Coliseum</h1>
+        <p class="page-top__lede">${STEM.coliseumActivities.length} activities in ${STEM.coliseumCourses.length} courses, kept apart from the original STEM 207 activities. None has been taught from this site yet.</p>
+      </div></section>
+      <section class="wrap section" aria-labelledby="cl-list">
+        <h2 id="cl-list">Courses</h2>
+        <ul class="cl-jump">${STEM.coliseumCourses.map((c) => `<li><a href="#cl-${c.id}" data-jump="cl-${c.id}">${esc(c.title)}</a></li>`).join("")}</ul>
+      </section>
+      ${STEM.coliseumCourses.map((c) => {
+        const list = STEM.coliseumActivities.filter((a) => a.course === c.id);
+        return `
+      <section class="wrap section cl-course" aria-labelledby="cl-${c.id}">
+        <div class="section__head"><div><span class="eyebrow">${KIND[c.kind]}</span><h3 id="cl-${c.id}" tabindex="-1">${esc(c.title)} <span class="muted">(${list.length})</span></h3></div>
+          <a class="btn btn--ghost btn--small" href="#/teach/plans/${c.plan}">Open the plan<span class="visually-hidden">: ${esc(c.title)}</span></a></div>
+        <p><strong>Source:</strong> ${esc(c.from)}. Added ${esc(c.added)}.${links(c)}</p>
+        <ol class="cl-acts">${list.map((a) => `<li><a href="#/activity/${a.id}">${esc(a.title)}</a> <span class="muted small">Grades ${esc(a.grades.join(", ").replace(/-/g, "–"))}</span></li>`).join("")}</ol>
+      </section>`;
+      }).join("")}`;
+  };
 })();

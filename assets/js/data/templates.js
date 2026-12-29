@@ -8,6 +8,7 @@
  *   note   what students see next to the activity (optional). Each activity's own reflection is the
  *          deliverable, checked with Pass / Try again, so steps carry no separate evidence or synthesis.
  * group: "course" marks a multi-session course (Harbor Circuits); "workshop" marks a packaged STEM 207 workshop. Both can carry workshop: { format, sessions: [{ title, steps: [step numbers] }] };
+ * group: "coliseum" marks a course STEM Coliseum added; those are listed in their own section.
  * future: [text] names content that isn't ready yet (shown as text, never as a step).
  * reviewed: true once an educator approved the wording (October 21, 2026). Maine Coast Explorers' notes
  * come from the brief's table; Coding Foundations is built from STEM.pathway; the AI route isn't reviewed.
@@ -38,7 +39,7 @@ window.STEM = window.STEM || {};
     }),
     // ───── STEM Coliseum's own programs (pilot activities in coliseum.js: students see them only through this plan).
     ids({
-      id: "tpl-coliseum-robotics", group: "course", reviewed: false,
+      id: "tpl-coliseum-robotics", group: "coliseum", reviewed: false,
       title: "STEM Coliseum Robotics",
       essentialQuestion: "How do robot teams plan, build, and tune a machine that works?",
       goal: "Plan, calculate, code, and design the way a robotics team does, from a virtual robot to real CAD.",
@@ -50,6 +51,39 @@ window.STEM = window.STEM || {};
         m("col-gear-ratio", { required: false }), m("col-onshape-plate", { required: false })
       ]
     }),
+    // ───── STEM Coliseum's own courses (coliseum-makers.js, coliseum-shop.js, coliseum-robotics.js). Pilots: none reviewed yet.
+    ...[
+      { id: "tpl-col-machines", title: "Simple Machines Sampler", q: "How can a small push move something big?", goal: "Join the Machine Rescue Squad. Learn one simple machine each week, then combine them in a big rescue.",
+        grades: ["2-3", "4-5"], prior: "No experience needed. Written for K–5; kindergarten and grade 1 need a grown-up to read the steps.", format: "5 sessions, 90 minutes each", acts: ["col-sm-levers", "col-sm-wheels", "col-sm-pulleys", "col-sm-ramps", "col-sm-rescue"] },
+      { id: "tpl-col-lego", title: "LEGO Engineers", q: "How does a robot know what to do?", goal: "Build and program a robot, teach it to sense the world, and show your family what it can do.",
+        grades: ["2-3", "4-5"], prior: "No experience needed. Uses LEGO SPIKE Prime.", format: "5-day camp, 8 units", acts: ["col-lego-robot", "col-lego-move", "col-lego-touch", "col-lego-color", "col-lego-gyro", "col-lego-combine", "col-lego-tools", "col-lego-showcase"],
+        parts: [["Day 1", [1, 2]], ["Day 2", [3, 4]], ["Day 3", [5, 6]], ["Day 4", [7]], ["Day 5", [8]]] },
+      { id: "tpl-col-cars", title: "Ramp Cars: One-Visit Activities", q: "Where does a rolling car get its energy?", goal: "Build a car, test it on a ramp, and use your numbers to explain what happened. Choose one for a field trip or event.",
+        grades: ["2-3", "4-5"], prior: "No experience needed.", format: "One 45-minute visit each", acts: ["col-car-ramp", "col-car-energy"], optional: ["col-car-energy"] },
+      { id: "tpl-col-bridges", title: "Bridge Breakers", q: "How much can 100 craft sticks hold?", goal: "Find out why things break, design a truss, build it, and load it until it fails. Then explain what broke first.",
+        grades: ["6-8", "9-12"], prior: "No experience needed.", format: "4 sessions, 2 hours each", acts: ["col-bb-forces", "col-bb-design", "col-bb-build", "col-bb-break"] },
+      { id: "tpl-col-skills", title: "Skill Sessions", q: "What can I do with my own hands and the right tool?", goal: "Learn one real shop or electronics skill at a time. Each session stands alone, so take them in any order.",
+        grades: ["6-8", "9-12"], prior: "No experience needed. Written for grades 7–12.", format: "9 workshops, about 2 hours each (Riveting is 2 evenings)", acts: ["col-ss-measure", "col-ss-layout", "col-ss-drill-tap", "col-ss-rivet", "col-ss-fasteners", "col-ss-solder", "col-ss-crimp", "col-ss-multimeter", "col-ss-cad"],
+        parts: [["Shop fundamentals", [1, 2, 3, 4, 5]], ["Electrical basics", [6, 7, 8]], ["Digital fabrication", [9]]] },
+      { id: "tpl-col-esp32", title: "ESP32 Projects", q: "What could a tiny computer do for someone?", goal: "Warm up with a weather station. Then choose one 10-hour project and build it all the way to a demo.",
+        grades: ["6-8", "9-12"], prior: "Harbor Circuits, or the same skills.", format: "1 bonus session, then 1 project of about 10 hours", acts: ["col-esp-weather", "col-esp-env", "col-esp-dashboard", "col-esp-call", "col-esp-lamp", "col-esp-night", "col-esp-tilt", "col-esp-distance", "col-esp-line", "col-esp-avoid", "col-esp-car"], optional: "rest",
+        parts: [["Warm-up", [1]], ["Choose one: sense and connect", [2, 3, 4, 5, 6, 7, 8]], ["Choose one: robots", [9, 10, 11]]] },
+      { id: "tpl-col-mechatronics", title: "Design for Mechatronics", q: "How do you design a part someone else can build?", goal: "Learn professional CAD in Onshape, from the first sketch to a design review of your own machine.",
+        grades: ["9-12"], prior: "An Onshape Education account.", format: "12 blocks of 2 hours (block 7 has two parts)", acts: ["01", "02", "03", "04", "05", "06", "07a", "07b", "08", "09", "10", "11", "12"].map((n) => "col-dfm-" + n),
+        parts: [["Model", [1, 2, 3, 4]], ["Assemble", [5, 6]], ["Document and review", [7, 8, 9, 10]], ["Capstone", [11, 12, 13]]] },
+      { id: "tpl-col-manufacturing", title: "Precision Manufacturing", q: "How do you make a part that's right, and prove it?", goal: "Read drawings, make real parts on real machines, and inspect every one. Finish with a part you planned yourself.",
+        grades: ["9-12"], prior: "Machine safety certifications, before Session 1.", format: "12 sessions, 2 hours each", acts: Array.from({ length: 12 }, (_, i) => "col-pm-" + String(i + 1).padStart(2, "0")),
+        parts: [["Foundations", [1, 2]], ["Stock preparation", [3, 4]], ["Lathe", [5, 6, 7]], ["Mill and CNC", [8, 9, 10]], ["Assembly and capstone", [11, 12]]] },
+      { id: "tpl-col-ftc", title: "FTC Team Starter", q: "How does a robot team get from a kit to a match?", goal: "Write your first robot programs, tune them with data, and think like a scout.",
+        grades: ["6-8", "9-12"], prior: "FIRST Tech Challenge is for grades 7–12. Needs an FTC robot, except for the last activity.", format: "6 activities, 75 to 90 minutes each", acts: ["col-ftc-opmode", "col-ftc-drive", "col-ftc-servo", "col-ftc-sensor", "col-ftc-encoder", "col-ftc-strategy"] },
+      { id: "tpl-col-vex", title: "VEX V5 Team Starter", q: "What makes a robot reliable?", goal: "Drive, code, gear, and balance a V5 robot, then plan an autonomous run you can count on.",
+        grades: ["6-8", "9-12"], prior: "A built VEX V5 robot.", format: "6 activities, 75 to 90 minutes each", acts: ["col-v5-drive", "col-v5-square", "col-v5-bumper", "col-v5-gears", "col-v5-tip", "col-v5-auton"] }
+    ].map((c) => ids({
+      id: c.id, group: "coliseum", reviewed: false, title: c.title, essentialQuestion: c.q, goal: c.goal,
+      audience: { grades: c.grades, minutes: null, equipment: [], prior: c.prior },
+      workshop: { format: `${c.format} (pilot)`, sessions: (c.parts || c.acts.map((_, i) => [`Session ${i + 1}`, [i + 1]])).map(([title, steps]) => ({ title, steps })) },
+      steps: c.acts.map((id, i) => m(id, { required: c.optional === "rest" ? i === 0 : !(c.optional || []).includes(id) }))
+    })),
     // ───── STEM 207 workshops: packaged plans for a workshop day or series (proposed, not yet reviewed).
     // workshop.sessions group the steps; future names content that isn't ready yet (text only, never a step).
     ids({

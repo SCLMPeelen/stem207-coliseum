@@ -229,6 +229,24 @@ window.STEM = window.STEM || {};
   STEM.drafts = STEM.drafts || [];
   STEM.coliseumActivities.forEach((a) => (a.pub === "published" ? STEM.activities : STEM.drafts).push(a));
 
+  /* STEM Coliseum's courses (coliseum-makers.js, coliseum-shop.js, coliseum-robotics.js) are written in a short form.
+   * common: what every activity in the course shares. list: the activities, in teaching order.
+   *   vocab [["word", "meaning"]], notes and safety become teacherNotes, need and setup become before.
+   *   next is the following activity unless one is named. */
+  STEM.coliseumPack = (common, list) => list.forEach((x, i) => {
+    const { vocab, notes = [], need = [], setup = [], prior, safety, accountNote = "", account = "none", supervision = true, hardware = [], minutes, ...rest } = { ...common, ...x };
+    const a = activity({
+      level: "beginner", equipment: ["unplugged"], standards: [], skills: ["design-iteration"], launch: { status: "none", label: "Hands-on activity", note: "All directions are on this page." }, ...rest,
+      duration: minutes[1], time: { prep: minutes[2] || 20, core: [minutes[0], minutes[1]] },
+      keywords: [...new Set([...(common.keywords || []), ...(x.keywords || [])])],
+      vocab: vocab.map(([term, def]) => ({ term, def })), access: { account, accountNote, cost: "free", supervision, hardware },
+      before: { materials: need, setup, prerequisites: prior || "None." }, teacherNotes: [...notes, ...(safety ? ["Safety: " + safety] : []), ...(common.source_note ? [common.source_note] : [])],
+      next: x.next || (list[i + 1] || list[0]).id
+    });
+    delete a.source_note;
+    STEM.coliseumActivities.push(a); STEM.drafts.push(a);
+  });
+
   /* Classes grown-ups can sign up for. Shown on #/classes (public) and to educators on the matching activities.
      Never on a student's screen: no prices or sign-up links for children (CLAUDE.md). An entry disappears the day
      after its date. `url` is the Odoo listing; leave it empty until the listing is live, and the page links to

@@ -2701,3 +2701,11 @@ body[data-role="student"] .grownup-link { display: none; }   /* no sign-up links
   body.cday-printing .cday__box { padding: 5pt 7pt; background: #fff; color: #000; border: 1px solid #888; break-inside: avoid; } .cday-printing .cday__box h2 { font-size: 12.5pt; margin: 0 0 3pt; color: #000; }
   body.cday-printing .cday__box ul, body.cday-printing .cday__box ol { gap: 2pt; padding-left: 13pt; } body.cday-printing .cday__foot { margin: 7pt 0 0; }
 }
+
+/* Added by STEM Coliseum: its own page and source notes */
+.source-note { border-left: 4px solid var(--teal); }
+.coliseum-link { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; } .coliseum-link p { margin: 0; flex: 1 1 320px; }
+.cl-jump { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; margin: .6rem 0 0; list-style: none; } .cl-jump a { display: inline-flex; align-items: center; min-height: 36px; padding: .2rem .8rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.cl-course { border-top: 1px solid var(--line); padding-top: 1.2rem; } .cl-course h3 { font-size: var(--step-1); }
+.cl-acts { columns: 2 340px; column-gap: 2rem; margin: .7rem 0 0; } .cl-acts li { break-inside: avoid; padding: .2rem 0; }
+.cl-acts a { display: inline-block; min-height: 24px; }

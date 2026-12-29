@@ -254,6 +254,9 @@
         <ul class="pw-cards">${(STEM.pathwayTemplates || []).filter((t) => t.group === "course").map((t) => card(t, true)).join("")}</ul>
         ${(STEM.pathwayTemplates || []).some((t) => t.group === "crew") ? `<h3 class="pw-group-h">${icon("users")}Crews: workforce tracks</h3>
         <ul class="pw-cards">${(STEM.pathwayTemplates || []).filter((t) => t.group === "crew").map((t) => card(t, true)).join("")}</ul>` : ""}
+        <h3 class="pw-group-h" id="pw-coliseum">${icon("flag")}Added by STEM Coliseum</h3>
+        <p class="muted">Kept apart from the original STEM 207 plans. Each activity says where it came from. <a href="#/activities/coliseum">See all of them, with sources</a></p>
+        <ul class="pw-cards">${(STEM.pathwayTemplates || []).filter((t) => t.group === "coliseum").map((t) => card(t, true)).join("")}</ul>
         <h3 class="pw-group-h">${icon("star")}STEM 207 workshops</h3>
         <ul class="pw-cards">${(STEM.pathwayTemplates || []).filter((t) => t.group === "workshop").map((t) => card(t, true)).join("")}</ul>
         <h3 class="pw-group-h">${icon("list")}Classroom templates</h3>
