@@ -77,7 +77,13 @@ window.STEM = window.STEM || {};
       { id: "tpl-col-ftc", title: "FTC Team Starter", q: "How does a robot team get from a kit to a match?", goal: "Write your first robot programs, tune them with data, and think like a scout.",
         grades: ["6-8", "9-12"], prior: "FIRST Tech Challenge is for grades 7–12. Needs an FTC robot, except for the last activity.", format: "6 activities, 75 to 90 minutes each", acts: ["col-ftc-opmode", "col-ftc-drive", "col-ftc-servo", "col-ftc-sensor", "col-ftc-encoder", "col-ftc-strategy"] },
       { id: "tpl-col-vex", title: "VEX V5 Team Starter", q: "What makes a robot reliable?", goal: "Drive, code, gear, and balance a V5 robot, then plan an autonomous run you can count on.",
-        grades: ["6-8", "9-12"], prior: "A built VEX V5 robot.", format: "6 activities, 75 to 90 minutes each", acts: ["col-v5-drive", "col-v5-square", "col-v5-bumper", "col-v5-gears", "col-v5-tip", "col-v5-auton"] }
+        grades: ["6-8", "9-12"], prior: "A built VEX V5 robot.", format: "6 activities, 75 to 90 minutes each", acts: ["col-v5-drive", "col-v5-square", "col-v5-bumper", "col-v5-gears", "col-v5-tip", "col-v5-auton"] },
+      { id: "tpl-col-vexiq", title: "VEX IQ Team Starter", q: "How do you make a robot better, one change at a time?", goal: "Drive, code, sense, pull, and build with VEX IQ, and use numbers to prove each change worked.",
+        grades: ["4-5", "6-8"], prior: "No experience needed. Uses VEX IQ kits.", format: "5 activities, 60 to 75 minutes each", acts: ["col-iq-drive", "col-iq-square", "col-iq-sensor", "col-iq-tug", "col-iq-tower"] },
+      { id: "tpl-col-seaperch", title: "SeaPerch Underwater Robots", q: "How do you drive a robot you can hardly see?", goal: "Learn how things hover, build an underwater robot from pipe and motors, balance it, and fly it through a pool course.",
+        grades: ["4-5", "6-8", "9-12"], prior: "No experience needed. Grades 4–5 can do the first activity alone.", format: "5 activities, 45 to 90 minutes each, plus pool time", acts: ["col-sp-float", "col-sp-frame", "col-sp-control", "col-sp-trim", "col-sp-pool"] },
+      { id: "tpl-col-mate", title: "MATE ROV Team Starter", q: "What would make a client trust your robot?", goal: "Run an underwater robot team like a company: plan the work, build a tool, prove it's safe, and demo it.",
+        grades: ["6-8", "9-12"], prior: "The last activity needs a working underwater robot, like the one from SeaPerch.", format: "4 activities, 60 to 90 minutes each", acts: ["col-mate-company", "col-mate-tool", "col-mate-docs", "col-mate-demo"] }
     ].map((c) => ids({
       id: c.id, group: "coliseum", reviewed: false, title: c.title, essentialQuestion: c.q, goal: c.goal,
       audience: { grades: c.grades, minutes: null, equipment: [], prior: c.prior },

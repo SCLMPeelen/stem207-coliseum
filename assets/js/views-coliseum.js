@@ -361,7 +361,7 @@
       </div></section>
       <section class="wrap section" aria-labelledby="cl-list">
         <h2 id="cl-list">Courses</h2>
-        <ul class="cl-jump">${STEM.coliseumCourses.map((c) => `<li><a href="#cl-${c.id}" data-jump="cl-${c.id}">${esc(c.title)}</a></li>`).join("")}</ul>
+        <ul class="cl-jump">${STEM.coliseumCourses.map((c) => `<li><a href="#cl-${c.id}" data-jump="cl-${c.id}">${esc(c.title)}</a></li>`).join("")}<li><a href="#cl-outside" data-jump="cl-outside">Free lessons on other sites</a></li></ul>
       </section>
       ${STEM.coliseumCourses.map((c) => {
         const list = STEM.coliseumActivities.filter((a) => a.course === c.id);
@@ -372,6 +372,11 @@
         <p><strong>Source:</strong> ${esc(c.from)}. Added ${esc(c.added)}.${links(c)}</p>
         <ol class="cl-acts">${list.map((a) => `<li><a href="#/activity/${a.id}">${esc(a.title)}</a> <span class="muted small">Grades ${esc(a.grades.join(", ").replace(/-/g, "–"))}</span></li>`).join("")}</ol>
       </section>`;
-      }).join("")}`;
+      }).join("")}
+      <section class="wrap section cl-course" aria-labelledby="cl-outside">
+        <h2 id="cl-outside" tabindex="-1">Free lessons on other sites</h2>
+        <p>These are links only. Nothing from them is copied into STEM 207, and their pages can change.</p>
+        <ul class="cl-out">${STEM.outsideLessons.map((o) => `<li><h3>${esc(o.name)} <span class="muted small">${esc(o.grades)}</span></h3><p>${esc(o.about)}</p><p class="small"><strong>Using it:</strong> ${esc(o.rule)}</p><p>${links(o)}</p></li>`).join("")}</ul>
+      </section>`;
   };
 })();

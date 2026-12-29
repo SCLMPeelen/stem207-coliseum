@@ -14,9 +14,14 @@ Everything here was added in December 2026. None of it was in Matt Jones's origi
 | ESP32 Projects | 11 | STEM Coliseum's ESP32 project handouts and Bonus Session 10B | `coliseum-robotics.js` |
 | FTC Team Starter | 6 | New, written for this site. Facts checked in FIRST's [Blocks guide](https://ftc-docs-cdn.ftclive.org/booklets/en/blocks.pdf) | `coliseum-robotics.js` |
 | VEX V5 Team Starter | 6 | New, written for this site. Each links to a [VEX V5 STEM Lab](https://education.vex.com/stemlabs/v5) | `coliseum-robotics.js` |
+| SeaPerch Underwater Robots | 5 | New, written for this site. Facts checked in [MIT Sea Grant's build guide](https://seagrant.mit.edu/basic-seaperch-build-guide/) | `coliseum-more.js` |
+| MATE ROV Team Starter | 4 | New, written for this site. Facts checked on [MATE's site](https://materovcompetition.org/get-started) | `coliseum-more.js` |
+| VEX IQ Team Starter | 5 | New, written for this site. Each links to a [VEX IQ STEM Lab](https://education.vex.com/stemlabs/iq) | `coliseum-more.js` |
 | STEM Coliseum Robotics | 6 | New, written for this site | `coliseum.js` |
 
-**Outside lessons are linked, never copied.** FIRST and VEX both reserve all rights to their lessons (checked December 28, 2026).
+**Outside lessons are linked, never copied.** FIRST, VEX, SeaPerch, and MATE keep the rights to their lessons (checked December 28, 2026).
+
+**Free lessons on other sites:** TeachEngineering, TryEngineering, Design Squad, micro:bit, and OpenSciEd are links only (`STEM.outsideLessons` in `coliseum-more.js`), shown at the bottom of `#/activities/coliseum` with a rule for using each. FIRST LEGO League was left out: 2026–27 is reported to be its last season.
 
 **Adding a course:** write it with `STEM.coliseumPack` (short form, explained in `coliseum.js`), give its ids a new prefix, add it to `coliseum-sources.js` with an honest source, add its plan in `templates.js`, and run `node tests/tools/test_content.js`.
 

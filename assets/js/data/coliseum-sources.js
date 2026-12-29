@@ -21,6 +21,12 @@ window.STEM = window.STEM || {};
       links: [["FIRST Tech Challenge Blocks guide", "https://ftc-docs-cdn.ftclive.org/booklets/en/blocks.pdf"]] },
     { id: "vex", title: "VEX V5 Team Starter", prefix: "col-v5-", plan: "tpl-col-vex", kind: "new", from: "Written for this site. Each one links to a matching free lesson on VEX's site. No VEX lessons were copied",
       links: [["VEX V5 STEM Labs", "https://education.vex.com/stemlabs/v5"]] },
+    { id: "seaperch", title: "SeaPerch Underwater Robots", prefix: "col-sp-", plan: "tpl-col-seaperch", kind: "new", from: "Written for this site. The frame limits and build facts were checked in MIT Sea Grant's build guide. No SeaPerch lessons were copied",
+      links: [["MIT Sea Grant build guide", "https://seagrant.mit.edu/basic-seaperch-build-guide/"], ["SeaPerch", "https://seaperch.org/education/"]] },
+    { id: "mate", title: "MATE ROV Team Starter", prefix: "col-mate-", plan: "tpl-col-mate", kind: "new", from: "Written for this site. Facts about the program were checked on MATE's site. No MATE lessons were copied",
+      links: [["MATE ROV Competition", "https://materovcompetition.org/get-started"]] },
+    { id: "vexiq", title: "VEX IQ Team Starter", prefix: "col-iq-", plan: "tpl-col-vexiq", kind: "new", from: "Written for this site. Each one links to a matching free lesson on VEX's site. No VEX lessons were copied",
+      links: [["VEX IQ STEM Labs", "https://education.vex.com/stemlabs/iq"]] },
     { id: "robotics", title: "STEM Coliseum Robotics", prefix: "col-", plan: "tpl-coliseum-robotics", kind: "new", from: "Written for this site to match the programs STEM Coliseum runs" }
   ].map((c) => ({ ...c, added }));
   // The last course's prefix is the catch-all, so the first match wins.

@@ -2709,3 +2709,4 @@ body[data-role="student"] .grownup-link { display: none; }   /* no sign-up links
 .cl-course { border-top: 1px solid var(--line); padding-top: 1.2rem; } .cl-course h3 { font-size: var(--step-1); }
 .cl-acts { columns: 2 340px; column-gap: 2rem; margin: .7rem 0 0; } .cl-acts li { break-inside: avoid; padding: .2rem 0; }
 .cl-acts a { display: inline-block; min-height: 24px; }
+.cl-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1rem; padding: 0; margin: .8rem 0 0; list-style: none; } .cl-out li { padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); } .cl-out p { margin: .35rem 0 0; } .cl-out a { display: inline-block; min-height: 24px; }
