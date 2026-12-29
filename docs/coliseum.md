@@ -25,7 +25,7 @@ What this copy adds to Matt Jones's STEM 207, and how to turn it on. Read before
 - **Harbor Circuits:** the ESP32 course, renamed so it isn't confused with MOXIE Public Schools. Ids, routes, and file names still say `moxie`, so saved work keeps its place.
 - **Report a problem:** a footer button on teacher pages (`SE.reportProblem`). It saves the kind of page, the device, and what the teacher typed; never a class or a student. Site admins read reports at `#/teach/problems`. Cloud mode needs `supabase/update-16-problem-reports.sql`. 20 reports a day per teacher.
 - **Class-day guide:** `#/teach/class-day`, one printed page: starting class, sign-in trouble, internet down. Update it when sign-in or workshops change.
-- **Pilots:** six activities in `assets/js/data/coliseum.js`, reached through the **STEM Coliseum Robotics** plan. None has been taught yet.
+- **Added activities:** everything STEM Coliseum added is kept apart from the original STEM 207 library: its own page (`#/activities/coliseum`, teachers only), its own Learning Plans section (`group: "coliseum"`), ids that start with `col-`, and a "Where this came from" note on every activity. All are pilots: students see one only when its plan is assigned, and none has been taught from this site yet. Sources are in `coliseum-sources.js` and listed in `docs/coliseum-sources.md`.
 - **Grades 9–12:** a grade band, on six existing activities and five of the pilots.
 - **Next classes:** `STEM.nextClasses` in `coliseum.js`. Grown-ups see them at `#/classes`; students never see a sign-up link.
 

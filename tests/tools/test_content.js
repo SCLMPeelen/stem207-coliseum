@@ -11,7 +11,7 @@
 const fs = require("fs"), path = require("path");
 const ROOT = path.resolve(__dirname, "../..");
 global.window = {};
-["areas", "activities", "pathway", "moxie-content", "moxie", "drafts-3d-printing", "imported", "coliseum", "deeper", "templates", "progression"]
+["areas", "activities", "pathway", "moxie-content", "moxie", "drafts-3d-printing", "imported", "coliseum", "coliseum-makers", "coliseum-shop", "coliseum-robotics", "coliseum-sources", "deeper", "templates", "progression"]
   .forEach((f) => require(path.join(ROOT, "assets/js/data", `${f}.js`)));
 const standardsFile = path.join(ROOT, "assets/js/data/standards.js");
 if (fs.existsSync(standardsFile)) require(standardsFile);
