@@ -1570,7 +1570,7 @@ a.kpi:hover { border-color: var(--teal); }
 }
 .site-footer__inner { padding-block: 1.75rem 2rem; gap: .6rem; }
 .site-footer strong { color: #fff; }
-.site-footer a { color: #d4ef9f; }
+.site-footer a, .site-footer .teacher-link { color: #d4ef9f; }
 .site-footer__brand { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; margin: 0 0 .25rem; }
 .site-footer__brand .logo207 { width: 150px; }
 .site-footer__brand span { font-family: var(--font-display); font-weight: 700; font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: #b9e27f; }
