@@ -1,6 +1,6 @@
 # "Support STEM 207" (SE.donateCard; config.js donate): grown-ups only. Educators see it on the Dashboard,
 # and grown-ups get a footer link that opens it in the dialog. Students never see it.
-# Until donate.venmo is set it shows a "QR coming soon" placeholder and no button; once set, the button
+# Until donate.venmo is set nothing shows at all; once set, the button
 # goes to https://venmo.com/u/<name> and the QR has alt text.
 #   LOCAL_MODE=1 PORT=8767 node tests/backend/mock-supabase.js ; python3 tests/site/test_donate.py [url]
 import asyncio, sys
@@ -19,14 +19,10 @@ async def main():
     pg.on("pageerror", lambda e: errs.append(f"{pg.url}: {e}"))
     await pg.goto(S); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
 
-    # A grown-up (an educator) opens the card from the footer: the placeholder (no Venmo name yet)
+    # No Venmo name yet: nothing about giving shows, not even a "coming soon" box
     await pg.evaluate("SE.store.signInEducator(SE.store.DEMO.email, SE.store.DEMO.password)"); await go(pg, "#/teach")
-    await pg.click("#donate-open"); await pg.wait_for_timeout(300)
+    ok("no Venmo name: no footer link and no card", not await pg.locator("#donate-open").is_visible() and await pg.locator(".donate").count() == 0)
     card = pg.locator("dialog[open] .donate")
-    ok("footer link opens Support STEM 207 in the dialog", await card.count() == 1 and "Support STEM 207" in await card.inner_text())
-    ok("placeholder: 'QR coming soon' and no Venmo button", await pg.locator("dialog[open] .donate__qr.is-missing").count() == 1 and await pg.locator("dialog[open] .donate a[href*='venmo.com']").count() == 0)
-    ok("the card never says tax-deductible", "tax" not in (await card.inner_text()).lower())
-    await pg.keyboard.press("Escape"); await pg.wait_for_timeout(200)
 
     # With a Venmo name set (missing QR image falls back to the placeholder frame)
     await pg.evaluate(SET); await pg.wait_for_timeout(400)

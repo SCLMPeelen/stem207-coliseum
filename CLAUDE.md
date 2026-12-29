@@ -32,7 +32,7 @@ STEM learning site for grades 2–12 (the header and sign-in page say K–12 at 
 |---|---|
 | Activities, labs, the content linter, standards, simple words, Go deeper, the importer, Coliseum VR workshops | `docs/content.md` |
 | Student checks (Pass / Try again), XP, Home, class rewards | `docs/students.md` |
-| Dashboard, classes, Learning Plans, templates, the shared modal | `docs/educators.md` |
+| Dashboard, classes, New class, Run class, QR codes, Learning Plans, templates, the shared modal | `docs/educators.md` |
 | The Harbor Circuits ESP32 course | `docs/moxie.md` |
 | Accounts, invites, workshops, reports, privacy, publishing | `docs/coliseum.md` |
 | Brand, Chromebook layout, wording, donations | `docs/site.md` (and `brand/BRAND.md` for brand work) |

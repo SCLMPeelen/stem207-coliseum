@@ -64,9 +64,9 @@ function whereFrom(params) {
   const parts = [];
   for (const [k, v] of params) {
     if (["select", "order", "limit", "offset"].includes(k)) continue;
-    const m = /^(eq|neq|lt|gt|is)\.(.*)$/.exec(v);
+    const m = /^(eq|neq|lt|gt|gte|is)\.(.*)$/.exec(v);
     if (!m) throw Object.assign(new Error(`unsupported filter ${k}=${v}`), { status: 400 });
-    const op = { eq: "=", neq: "<>", lt: "<", gt: ">", is: "is" }[m[1]];
+    const op = { eq: "=", neq: "<>", lt: "<", gt: ">", gte: ">=", is: "is" }[m[1]];
     parts.push(m[1] === "is" ? `${ident(k)} is ${m[2] === "null" ? "null" : m[2] === "true" ? "true" : "false"}` : `${ident(k)} ${op} ${lit(m[2])}`);
   }
   return parts.length ? ` where ${parts.join(" and ")}` : "";

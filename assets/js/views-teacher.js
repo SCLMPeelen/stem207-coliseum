@@ -157,6 +157,7 @@
   }
 
   /* Waiting for a check: each activity whose latest send isn't passed or sent back yet. Oldest first. */
+  SE.pendingChecks = (summary) => pendingChecks(summary);
   function pendingChecks(summary) {
     const out = [];
     summary.profiles.forEach(({ student, prof }) => {
@@ -174,17 +175,10 @@
     app().innerHTML = frame(user, null, [], "", `
       <section class="wrap section"><div class="empty">${icon("users")}<h2>Create your first class</h2>
         <p>You'll get a class code students use to sign in.</p>
-        <form id="new-class" class="inline-form"><label class="visually-hidden" for="nc-name">Class name</label>
-          <input id="nc-name" class="input" placeholder="Class name, like Room 12"><button class="btn btn--primary" type="submit">${icon("plus")}Create class</button></form>
+        <p><button type="button" class="btn btn--primary" data-new-class>${icon("plus")}New class</button></p>
         ${SE.store.mode === "cloud" ? `<p class="muted">Or explore first: <button type="button" class="linkish" id="add-demo">add a sample class with made-up students</button>.</p>` : ""}
       </div></section>`);
     bindFrame(user);
-    document.getElementById("new-class").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const c = SE.store.createClass(user.id, document.getElementById("nc-name").value);
-      currentClassId = c.id;
-      location.hash = `#/teach/classes/${c.id}`;
-    });
   }
 
   /* What's worth a look in one class: never signed in, a quiet week, "still figuring it out", help requests. */
@@ -234,7 +228,7 @@
         <div class="dash-actions">
           <a class="btn btn--primary" href="#/teach/plans/new">${icon("plus")}New Learning Plan</a>
           <button type="button" class="btn btn--ghost" data-message-class="">${icon("message")}Message a class</button>
-          <a class="btn btn--ghost" href="#/teach/classes">${icon("users")}Add a class</a>
+          <button type="button" class="btn btn--ghost" data-new-class>${icon("users")}New class</button>
         </div>
         <div class="kpis kpis--dash">
           <a class="kpi kpi--green ${waiting ? "kpi--action" : ""}" href="#/teach/checks"><span class="kpi__label">Checks waiting</span><span class="kpi__value">${waiting}</span><span class="kpi__foot">${waiting ? "Pass or Try again" : "You're all caught up"}</span></a>
@@ -280,7 +274,7 @@
             <h2 id="dash-cb">${icon("compass")}Using Chromebooks?</h2>
             <p class="small">If your school filters websites, give your IT team the <a href="https://github.com/SCLMPeelen/stem207-coliseum/blob/main/planning/CHROMEBOOK_IT_ALLOWLIST.md" target="_blank" rel="noopener">list of sites STEM 207 uses<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
           </section>
-          <section class="block dash-donate" aria-label="Support STEM 207">${SE.donateCard({ compact: true })}</section>
+          ${SE.donateReady() ? `<section class="block dash-donate" aria-label="Support STEM 207">${SE.donateCard({ compact: true })}</section>` : ""}
         </aside>
       </div>`;
     app().innerHTML = frame(user, null, classes, "teach", body, { title: "Dashboard", demo: classes.some((c) => c.isDemo) });
@@ -517,6 +511,7 @@
   /* Two quick actions on a class card (they open the shared modal). */
   const classTools = (c, extra = "") => `
     <div class="class-tools">
+      <a class="btn btn--primary btn--small" href="#/teach/classes/${c.id}/run">${icon("rocket")}Run class<span class="visually-hidden"> for ${esc(c.name)}</span></a>
       <button type="button" class="btn btn--ghost btn--small" data-add-students="${c.id}">${icon("plus")}Add students<span class="visually-hidden"> to ${esc(c.name)}</span></button>
       <button type="button" class="btn btn--ghost btn--small" data-message-class="${c.id}">${icon("message")}Message<span class="visually-hidden"> ${esc(c.name)}</span></button>
       ${extra}
@@ -541,19 +536,10 @@
       <section class="wrap section" aria-labelledby="classes-title">
         <div class="section__head"><div><span class="eyebrow">Classes</span><h2 id="classes-title">${plural(classes.length, "class", "classes")}</h2></div></div>
         ${SE.classesTools()}
-        ${classes.length ? `<ul class="dash-classes">${classes.map(card).join("")}</ul>` : `<p class="muted">No active classes. Add one below, or restore an archived class.</p>`}
+        ${classes.length ? `<ul class="dash-classes">${classes.map(card).join("")}</ul>` : `<p class="muted">No active classes. Make a new one, or restore an archived class.</p>`}
       </section>
-      <section class="wrap section" id="add-class" aria-labelledby="add-class-title">
-        <div class="block">
-          <h2 id="add-class-title">Add a class</h2>
-          <p class="muted">Each class gets its own sign-in code.</p>
-          <form id="new-class" class="inline-form">
-            <label class="visually-hidden" for="nc-name">Class name</label>
-            <input id="nc-name" class="input" maxlength="80" placeholder="Class name, like Room 12">
-            <button class="btn btn--primary" type="submit">${icon("plus")}Add class</button>
-          </form>
+      <section class="wrap section">
           ${SE.store.mode === "cloud" && !classes.concat(archived).some((c) => c.isDemo) ? `<p class="muted">Want to see it with data first? <button type="button" class="linkish" id="add-demo">Add a sample class</button></p>` : ""}
-        </div>
       </section>
       ${archived.length ? `
       <section class="wrap section" aria-labelledby="archived-title">
@@ -564,13 +550,6 @@
       </section>` : ""}`;
     app().innerHTML = frame(user, null, classes, "classes", body, { title: "Classes" });
     bindFrame(user);
-    document.getElementById("new-class").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const c = SE.store.createClass(user.id, document.getElementById("nc-name").value);
-      currentClassId = c.id;
-      SE.toast(`Added ${c.name}. Class code ${c.code}`);
-      location.hash = `#/teach/classes/${c.id}`;
-    });
     app().querySelectorAll("[data-restore]").forEach((b) => b.addEventListener("click", () => {
       SE.store.archiveClass(b.dataset.restore, false);
       SE.toast("Class restored");
@@ -593,6 +572,7 @@
         <div class="backbar pw-back">${SE.backLink("#/teach/classes", "Classes")}</div>
         ${cls.archivedAt ? `<p class="pwk-banner">${icon("alert")}<span><strong>Archived.</strong> Students in this class can't sign in. Restore it to use it again.</span></p>` : ""}
         ${SE.workshopBanner(cls)}
+        <p><a class="btn btn--primary btn--big" href="#/teach/classes/${cls.id}/run">${icon("rocket")}Run class</a></p>
         <div class="block class-manage">
           <form id="rename-class" class="inline-form">
             <label for="cr-name">Class name</label>
@@ -747,7 +727,7 @@
   function loginCard(st, cls, tools = "") {
     return `
       <article class="login-card">
-        <header><span class="login-card__brand">${SE.brandLogo(17)}</span><strong>${esc(st.displayName)}</strong></header>
+        <header><span class="login-card__brand">${SE.brandLogo(17)}</span><strong>${esc(st.displayName)}</strong>${SE.classQr(cls.code)}</header>
         <p class="login-card__code">Class code <b>${esc(cls.code)}</b></p>
         <div class="login-card__pics">${st.picCode.map(picChip).join("")}</div>
         ${tools}

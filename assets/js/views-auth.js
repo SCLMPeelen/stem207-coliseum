@@ -56,7 +56,16 @@
   /* ───────── Student sign-in: 3 steps ───────── */
   const studentFlow = { step: 1, cls: null, student: null, picks: [], tries: 0 };
 
-  SE.views.signinStudent = function () {
+  /* A QR code opens #/signin/student/<class code>: the code is filled in and checked, so the student starts at their name. */
+  SE.views.signinStudent = function (code) {
+    if (code) {
+      history.replaceState(null, "", "#/signin/student");
+      Object.assign(studentFlow, { step: 1, cls: null, student: null, picks: [], tries: 0 });
+      studentStepCode();
+      document.getElementById("class-code").value = String(code).slice(0, 16);
+      document.getElementById("code-form").requestSubmit();
+      return;
+    }
     if (studentFlow.step === 1) return studentStepCode();
     if (studentFlow.step === 2) return studentStepName();
     return studentStepPictures();
@@ -360,7 +369,7 @@
     app().innerHTML = shell(`
       <h1 tabindex="-1">Check your email</h1>
       <p role="status">Your account is made. We sent a link to <strong>${esc(email)}</strong>.</p>
-      <ol>
+      <ol class="how-steps">
         <li>Open the email and press the link <strong>once</strong>. It only works one time.</li>
         <li>Come back here and sign in.</li>
       </ol>

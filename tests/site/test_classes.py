@@ -25,13 +25,13 @@ async def main():
     ok("no 14-day chart", await pg.locator(".colchart").count() == 0)
     ok("Dashboard lists the classes, current plans, and check-ins", all([await pg.locator(sel).count() == 1 for sel in ["#dash-classes", "#dash-plans", "#dash-attn"]]))
     acts = await pg.inner_text(".dash-actions")
-    ok("quick actions: New Learning Plan, Add a class; Checks is its tile", all(t in acts for t in ["New Learning Plan", "Add a class"]) and "Checks" not in acts and await pg.locator('.kpis a[href="#/teach/checks"]').count() == 1)
+    ok("quick actions: New Learning Plan, New class; Checks is its tile", all(t in acts for t in ["New Learning Plan", "New class"]) and "Checks" not in acts and await pg.locator('.kpis a[href="#/teach/checks"]').count() == 1)
 
     # Classes page: add a class, then open it. (The old #/teach/class address lands here.)
     await go(pg, "#/teach/class")
     ok("old #/teach/class goes to Classes", pg.url.endswith("#/teach/classes"), pg.url)
     n0 = await pg.locator(".dash-classes > li").count()
-    await pg.fill("#nc-name", "Room 9"); await pg.click("#new-class button[type=submit]"); await pg.wait_for_timeout(600)
+    await pg.click(".dash-actions [data-new-class]"); await pg.fill("#nc-name", "Room 9"); await pg.check("[name=nc-who][value=later]"); await pg.click("#nc-form button[type=submit]"); await pg.wait_for_timeout(300); await pg.click("text=Go to the class"); await pg.wait_for_timeout(600)
     ok("adding a class opens its page", "#/teach/classes/" in pg.url and "Room 9" in await pg.inner_text("#app h1"))
     cid = pg.url.split("#/teach/classes/")[1]
     ok("class page shows its sign-in code", await pg.locator(".code-chip").count() == 1)
@@ -75,7 +75,7 @@ async def main():
 
     # From the Classes page: Archive instead, then an empty class deletes with no typing, and an archived card has Delete.
     await go(pg, "#/teach/classes")
-    await pg.fill("#nc-name", "Test class"); await pg.click("#new-class button[type=submit]"); await pg.wait_for_timeout(600)
+    await pg.click(".dash-actions [data-new-class]"); await pg.fill("#nc-name", "Test class"); await pg.check("[name=nc-who][value=later]"); await pg.click("#nc-form button[type=submit]"); await pg.wait_for_timeout(300); await pg.click("text=Go to the class"); await pg.wait_for_timeout(600)
     eid = pg.url.split("#/teach/classes/")[1]
     await go(pg, "#/teach/classes")
     ok("each Classes card has Delete", await pg.locator(f'.dash-classes [data-delete-class="{eid}"]').count() == 1)

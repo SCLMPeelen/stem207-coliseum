@@ -4,7 +4,7 @@ The teacher side. Read before changing the Dashboard, classes, Learning Plans, t
 
 ## Classes and the Dashboard
 - `#/teach` (`SE.views.teach`) is the **Dashboard** for every class: quick actions, Checks waiting, your classes, current Learning Plans with progress (`planProgress`), and "Needs a check-in" (`attentionFor`). There's no per-class dropdown and no 14-day chart.
-- `#/teach/classes` (`teachClasses`): class cards, Add a class, and Archived with Restore. Every card (active and archived) has **Delete**, set apart on the right.
+- `#/teach/classes` (`teachClasses`): class cards, **New class**, and Archived with Restore. Every card (active and archived) has **Delete**, set apart on the right.
 - `#/teach/classes/<id>` (`teachClassPage`):
   - rename, archive, and **Delete class**;
   - **Deleting a class** happens in one dialog (`data-delete-class="<classId>"`, `SE.teachQuick.deleteClass(cls)`):
@@ -24,6 +24,14 @@ The teacher side. Read before changing the Dashboard, classes, Learning Plans, t
 - Build Your First Website keeps student code on the device. Review a finished page by looking at the student's screen (they can choose "will show you" when they send the activity) or from their printed project summary.
 - Train the Machine (the Pattern Machine Lab) keeps training sets, notebook notes, and written reasons on the device. Review a student's work from their printed AI Research Report; the Responsible AI Explorer certificate is separate from Pass / Try again, which still awards Activity XP.
 - Test: `python3 tests/site/test_classes.py`.
+
+## Making and running a class (`views-run.js`)
+- **New class** (`data-new-class`): one window with the name, students (typed names, made-up animal names, or later), and a Learning Plan. Nothing is made until every name is right. A template becomes the teacher's own copy, published and assigned (`SE.usePlan`; `SE.planOptions` lists only plans with no blockers). It ends on the login cards.
+- **Run class** (`#/teach/classes/<id>/run`): each student's state today (needs help, answers to check, not signed in, quiet for 10 minutes, working) and today's activities. Every 15 seconds it calls `SE.store.refreshEvents()` and redraws only what changed. "Helped" is remembered on that device only.
+- **Sign-in screen** (`#/teach/classes/<id>/show`): for a projector. Address, class code, and QR code. Never student names or pictures.
+- **QR codes** (`SE.classQr`): open `#/signin/student/<class code>`, which fills in the code and goes to the names. The student still taps their secret pictures. Made on the device by `assets/js/vendor/qrcode.js` (MIT). Left out of the one-file preview. The code holds the site's address, so **print new cards if the address changes**.
+- `SE.pullNewWork()`: the Dashboard, Checks, and class page get new student work once when they open, unless the teacher is typing.
+- Test: `tests/run.sh tests/site/test_run_class.py`.
 
 ## Learning Plans
 - A **Learning Plan** is an ordered list of activities assigned to a whole class. Internally it's still a "pathway" (store API, tables from `update-6`).

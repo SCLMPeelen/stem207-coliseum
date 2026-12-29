@@ -117,7 +117,7 @@
     const teachersOnly = () => user.role === "student" ? elsewhere("#/", "That page is for teachers.") : elsewhere("#/signin/educator");
 
     if (a === "signin" && !b) { SE.views.signin(); title = "Sign in · STEM 207"; }
-    else if (a === "signin" && b === "student") { SE.views.signinStudent(); title = "Student sign in · STEM 207"; }
+    else if (a === "signin" && b === "student") { SE.views.signinStudent(c); title = "Student sign in · STEM 207"; }
     else if (a === "signin" && b === "educator") { SE.views.signinEducator(); title = "Educator sign in · STEM 207"; }
     else if (a === "signup") { SE.views.signup(); title = "Create account · STEM 207"; }
     else if (a === "forgot") { SE.views.forgot(); title = "Reset your password · STEM 207"; }
@@ -130,11 +130,14 @@
       if (!b) SE.views.teach(user);
       else if (b === "student") SE.views.teachStudent(user, c);
       else if (b === "checks") SE.views.teachChecks(user);
+      else if (b === "classes" && c && parts[3] === "run") SE.views.runClass(user, c);
+      else if (b === "classes" && c && parts[3] === "show") SE.views.showSignin(user, c);
       else if (b === "classes") (c ? SE.views.teachClassPage(user, c) : SE.views.teachClasses(user));
       else if (b === "plans") SE.views.teachPlans(user, parts.slice(2));
       else if (b === "class-day") { SE.views.classDay(); navKey = "classes"; }
       else if (b === "problems") { SE.views.teachProblems(); navKey = "classes"; }
       else SE.views.notFound();
+      if (!b || b === "checks" || (b === "classes" && !parts[3])) SE.pullNewWork();
       const cls = b === "classes" && c && SE.store.classById(c), stu = b === "student" && c && SE.store.studentById && SE.store.studentById(c);
       title = `${cls ? cls.name : stu ? stu.displayName : { plans: "Learning Plans", classes: "Classes", checks: "Checks", student: "Student", "class-day": "Class-day guide", problems: "Problem reports" }[b] || "Dashboard"} · STEM 207`;
     }
@@ -172,6 +175,8 @@
 
     document.title = title;
     document.body.dataset.role = user ? user.role : "none";
+    document.querySelector(".site-footer__support").hidden = !SE.donateReady();
+    document.body.classList.toggle("is-show", a === "teach" && b === "classes" && parts[3] === "show");
     renderNav(isAuthRoute ? null : user, navKey);
     if (isAuthRoute) document.getElementById("site-nav").innerHTML = "";
 

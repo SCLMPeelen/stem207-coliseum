@@ -573,6 +573,7 @@
 
   /* Outbox: writes go to the server one at a time, in order, retrying when offline. */
   const outbox = [];
+  let pulls = 0;
   let flushing = null, failures = 0, warnedOffline = false, warnedLeaving = false;
   /* A student's answers are also kept on this device until the server has them, so closing a Chromebook with no
      internet doesn't lose them. They're sent the next time the site opens here, then removed. */
@@ -733,6 +734,21 @@
     pendingWrites: () => outbox.length,
     journeyCounts: (classId) => (journey && journey.classId === classId ? journey.counts : null),
     flush: () => flush(),
+    /* A teacher's page, cloud mode: get student work saved since it loaded. True if anything new came in.
+       It looks back over the last day because a device can be offline, or its clock can be wrong. */
+    async refreshEvents() {
+      const s = readSession();
+      if (!CLOUD || !s || s.role !== "educator") return false;
+      const from = db;
+      const back = pulls++ % 8 ? 15 * 60000 : 864e5;   // mostly the last 15 minutes; the whole day every eighth time
+      const rows = await SE.cloud.selectAll("events", `at=gte.${Date.now() - back}&order=at.asc,id.asc`);
+      if (db !== from) return false;   // signed out or reloaded while waiting
+      const have = new Set(db.events.map((e) => e.id)), known = new Set(db.students.map((x) => x.id));
+      const fresh = rows.filter((r) => !have.has(r.id) && known.has(r.student_id)).map(fromRow.event).filter(Boolean);
+      if (!fresh.length) return false;
+      db.events = db.events.concat(fresh).sort((a, b) => a.at - b.at);
+      return true;
+    },
 
     /* Session */
     session: () => readSession(),

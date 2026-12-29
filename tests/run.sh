@@ -56,7 +56,7 @@ trap cleanup EXIT
 LABS=(tests/labs/test_*.py)
 SITE=(tests/site/test_*.py)
 TOOLS=(tests/tools/test_*.js)   # Node tests: no browser or Python needed
-CLOUD_TESTS=" test_evidence.py test_batch9.py test_batch10.py test_moxie.py test_plans.py "
+CLOUD_TESTS=" test_run_class.py test_evidence.py test_batch9.py test_batch10.py test_moxie.py test_plans.py "
 STRICT=http://localhost:8788/   # the cloud mock without AUTO_INVITE, for test_coliseum.py
 mode=${1:-quick}
 case "$mode" in

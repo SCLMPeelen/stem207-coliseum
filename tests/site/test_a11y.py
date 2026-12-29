@@ -162,7 +162,7 @@ async def main():
         for h in PUBLIC: await visit(pg, h); await audit(pg, h, F)
         # A grown-up: the Support STEM 207 card in the dialog with a Venmo name set.
         await pg.evaluate("SE.store.signInEducator(SE.store.DEMO.email, SE.store.DEMO.password)"); await visit(pg, "#/teach")
-        await pg.evaluate("window.STEM207_CONFIG.donate = { venmo: 'stem207-test', qr: '' }"); await pg.click("#donate-open"); await pg.wait_for_timeout(250)
+        await pg.evaluate("window.STEM207_CONFIG.donate = { venmo: 'stem207-test', qr: '' }; SE.route(true)"); await pg.click("#donate-open"); await pg.wait_for_timeout(250)
         await audit(pg, "modal: support", F); await pg.keyboard.press("Escape")
         await pg.evaluate("window.STEM207_CONFIG.donate = {}; SE.store.signOut()"); await pg.wait_for_timeout(200)
         await sign_student(pg)
@@ -191,13 +191,14 @@ async def main():
         sid = await pg.evaluate("SE.store.studentsIn(SE.store.classesFor(SE.store.currentUser().id)[0].id)[0].id")
         pw = await pg.evaluate("SE.store.duplicatePathway(SE.plans.template('tpl-maine-coast')).id")
         cid = await pg.evaluate("SE.store.classesFor(SE.store.currentUser().id)[0].id")
-        for h in TEACHER + ["#/teach/classes", f"#/teach/classes/{cid}", "#/teach/checks", f"#/teach/student/{sid}", f"#/teach/plans/{pw}/edit"]: await visit(pg, h); await audit(pg, h, F)
+        for h in TEACHER + ["#/teach/classes", f"#/teach/classes/{cid}", f"#/teach/classes/{cid}/run", f"#/teach/classes/{cid}/show", "#/teach/checks", f"#/teach/student/{sid}", f"#/teach/plans/{pw}/edit"]: await visit(pg, h); await audit(pg, h, F)
         # Plan pages after assigning, then the student's plan page.
         aid = await pg.evaluate(f"(() => {{ SE.store.publishPathway('{pw}'); const c = SE.store.classesFor(SE.store.currentUser().id)[0]; return SE.store.assignPathway(c.id, '{pw}').id; }})()")
         for h in [f"#/teach/plans/{pw}", f"#/teach/plans/{pw}/students", f"#/teach/plans/{pw}/checks"]: await visit(pg, h); await audit(pg, h, F)
         await visit(pg, "#/teach/plans/tpl-ws-sampler"); await audit(pg, "workshop template", F)
         await visit(pg, f"#/teach/classes/{cid}"); await pg.locator("#class-websites [data-web-open]").first.click(); await pg.wait_for_timeout(300); await audit(pg, "modal: a student's website", F); await pg.keyboard.press("Escape"); await pg.wait_for_timeout(300)
         # The shared modal, open: Add students (with a checked list), Message a class, and Send a note.
+        await visit(pg, "#/teach/classes"); await pg.locator("[data-new-class]").first.click(); await pg.wait_for_timeout(250); await audit(pg, "modal: new class", F); await pg.keyboard.press("Escape"); await pg.wait_for_timeout(150)
         await visit(pg, "#/teach/classes"); await pg.click("[data-start-workshop]"); await pg.wait_for_timeout(250); await audit(pg, "modal: start a workshop", F); await pg.keyboard.press("Escape"); await pg.wait_for_timeout(200)
         await visit(pg, f"#/teach/classes/{cid}"); await pg.locator("[data-add-students]").first.click(); await pg.wait_for_timeout(250)
         await pg.fill("#ms-names", "Sam P.\nava r.\nx@y.org"); await pg.wait_for_timeout(150); await audit(pg, "modal: add students", F)

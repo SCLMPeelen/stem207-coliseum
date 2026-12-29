@@ -103,7 +103,7 @@
           <div class="form__field"><label for="ws-name">Workshop name</label><input id="ws-name" class="input" maxlength="80" placeholder="Intro to Coding, Feb 3" aria-describedby="ws-err"></div>
           <div class="form__field"><label for="ws-count">How many students?</label><input id="ws-count" class="input" type="number" min="1" max="${NAMES.length}" value="12" inputmode="numeric" aria-describedby="ws-err"></div>
           <div class="form__field"><label for="ws-grade">Grade band</label><select id="ws-grade" class="input">${STEM.gradeBands.map((g) => `<option value="${g.id}" ${g.id === "4-5" ? "selected" : ""}>${esc(g.name)}</option>`).join("")}</select></div>
-          <div class="form__field"><label for="ws-act">First activity (optional)</label><select id="ws-act" class="input"><option value="">Choose later</option>${options.map((a) => `<option value="${a.id}">${esc(a.title)}</option>`).join("")}</select></div>
+          <div class="form__field"><label for="ws-act">What will they do? (optional)</label><select id="ws-act" class="input"><option value="">Choose later</option>${SE.planOptions(user)}<optgroup label="One activity on this site">${options.map((a) => `<option value="${a.id}">${esc(a.title)}</option>`).join("")}</optgroup></select></div>
           <div class="form__field"><label for="ws-date">Last day of the workshop</label><input id="ws-date" class="input" type="date" min="${isoDay(new Date())}" value="${isoDay(new Date())}" aria-describedby="ws-err"></div>
           <div class="form__field"><label for="ws-days">Delete it how long after that day?</label><select id="ws-days" class="input"><option value="1">1 day</option><option value="7">7 days</option><option value="14" selected>14 days</option><option value="30">30 days</option></select></div>
           <p class="form__error" id="ws-err" role="alert"></p>
@@ -122,7 +122,8 @@
           last.setDate(last.getDate() + Number($("#ws-days").value));
           made = SE.store.createClass(user.id, name, { expiresAt: last.getTime() });
           const added = NAMES.slice(0, n).map((x) => SE.store.addStudent(made.id, { displayName: x, gradeBand: $("#ws-grade").value }).student);
-          if ($("#ws-act").value) SE.store.assign(made.id, $("#ws-act").value);
+          const pick = $("#ws-act").value;
+          if (/^[pt]:/.test(pick)) SE.usePlan(made.id, pick); else if (pick) SE.store.assign(made.id, pick);
           const cards = () => {
             const body = $(".modal__body");
             body.innerHTML = `
@@ -283,11 +284,11 @@
       <article class="wrap section cday" id="cday">
         <header class="cday__head"><p class="cday__title">STEM 207 class-day guide</p><p>Class: ______________________ &nbsp; Class code: ______________ &nbsp; Date: ____________</p></header>
         <div class="cday__grid">
-          ${col("The day before", ["Do today's activity yourself, start to finish, on a class computer.", "Print the login cards: <strong>Classes</strong>, open your class. For a one-day class, use <strong>Start a workshop</strong>.", "Assign the activity to the class.", "Print one paper backup (see “The internet is down”).", "Charge the computers. Gather the supplies on the activity's list."])}
-          ${col("Start class", [`Open <strong>${esc(site)}</strong> on every computer.`, "Give each student one login card. If you need to, write who has which card on paper, not on the site.", "Students choose <strong>I'm a student</strong>, type the class code, and pick their name.", "They tap their 3 pictures <strong>in the order on the card</strong>.", "They press <strong>Start</strong> and answer “How sure are you?”"], "ol")}
+          ${col("The day before", ["Do today's activity yourself, start to finish, on a class computer.", "Make the class: <strong>Classes</strong>, then <strong>New class</strong>. Add the names and choose the activities. For a one-day class, use <strong>Start a workshop</strong>.", "Print the login cards: <strong>Run class</strong>, then <strong>Print login cards</strong>.", "Print one paper backup (see “The internet is down”).", "Charge the computers. Gather the supplies on the activity's list."])}
+          ${col("Start class", [`Press <strong>Run class</strong>, then <strong>Show sign-in screen</strong>. Put it on the big screen.`, `Open <strong>${esc(site)}</strong> on every computer. Tablets can scan the QR code on the card.`, "Give each student one login card. If you need to, write who has which card on paper, not on the site.", "Students choose <strong>I'm a student</strong>, type the class code, and pick their name.", "They tap their 3 pictures <strong>in the order on the card</strong>.", "They press <strong>Start</strong> and answer “How sure are you?”"], "ol")}
           ${col("A student can't sign in", ["<strong>Code doesn't work:</strong> check it against the class page. Letters and numbers are easy to mix up.", "<strong>Pictures don't work:</strong> the order matters. After 5 wrong tries, that name waits 10 minutes.", "<strong>Locked, or lost the card:</strong> open the student's page and choose <strong>New pictures</strong>. That unlocks them right away.", "<strong>Name isn't there:</strong> add the student on the class page, then have them type the code again.", "<strong>Everyone is stuck:</strong> wait 10 minutes. Too many wrong codes from one place pauses all of them. Start on paper."])}
           ${col("The internet is down", ["<strong>Keep going.</strong> A student who is already in can finish the activity that's open.", "Don't refresh and don't sign out. Answers wait on that computer and send when the internet is back.", "Links to other websites won't open. Use your paper backup or a no-device activity.", "Before you shut down, reconnect each computer and open the site once so waiting answers can send."])}
-          ${col("During class", ["Walk around. Ask “What did you try?” before you help.", "<strong>I need help</strong> on a student's screen shows up on your Dashboard.", "If a page looks wrong, refresh it once. Saved work is still there.", "Shop tools, glue guns, batteries and soldering irons: safety glasses on, an adult right there, long hair tied back."])}
+          ${col("During class", ["Walk around. Ask “What did you try?” before you help.", "<strong>I need help</strong> on a student's screen shows up on <strong>Run class</strong>. That page updates by itself.", "If a page looks wrong, refresh it once. Saved work is still there.", "Shop tools, glue guns, batteries and soldering irons: safety glasses on, an adult right there, long hair tied back."])}
           ${col("End of class", ["Students send their answers and press <strong>Sign out</strong>.", "Collect the login cards.", "Open <strong>Checks</strong> and answer what's waiting.", "For a workshop, choose <strong>Download report</strong> before its delete date.", "Something broke? <strong>Report a problem</strong> is at the bottom of every teacher page."])}
         </div>
         <p class="cday__foot">Emergency: call 911 first, then STEM Coliseum staff: ______________________ &nbsp; Site help: ______________________</p>
@@ -302,7 +303,8 @@
   /* The row of buttons on the Classes page. */
   SE.classesTools = () => `
     <div class="dash-actions">
-      <button type="button" class="btn btn--primary" data-start-workshop>${icon("rocket")}Start a workshop</button>
+      <button type="button" class="btn btn--primary" data-new-class>${icon("plus")}New class</button>
+      <button type="button" class="btn btn--ghost" data-start-workshop>${icon("rocket")}Start a workshop</button>
       <button type="button" class="btn btn--ghost" data-report="">${icon("clipboard")}Download report (no names)</button>
       ${SE.store.isAdmin() ? `<button type="button" class="btn btn--ghost" data-invite>${icon("key")}Invite a teacher</button>` : ""}
       <a class="btn btn--ghost" href="#/teach/class-day">${icon("clipboard")}Class-day guide</a>

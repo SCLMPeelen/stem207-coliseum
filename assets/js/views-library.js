@@ -95,6 +95,8 @@
 
   /* What "home" (#/) is called for whoever is signed in: Home, or Dashboard for educators. */
   /* The donate card. Never call it on a student screen. */
+  /* Nothing about giving shows until config.js has a real Venmo name: no "coming soon" box. */
+  SE.donateReady = () => /^@?[A-Za-z0-9_-]{1,30}$/.test(String(((window.STEM207_CONFIG || {}).donate || {}).venmo || "").trim());
   SE.donateCard = function ({ compact = false } = {}) {
     const d = (window.STEM207_CONFIG || {}).donate || {};
     const name = String(d.venmo || "").trim().replace(/^@/, "");
