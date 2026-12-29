@@ -83,6 +83,7 @@
     list("websites", (x) => students.has(x.studentId));
     if (d.websites) d.websites = d.websites.map(cleanWebsite);
     list("kudos", (x) => typeof x.websiteId === "string");
+    list("problems", (x) => id(x) && typeof x.body === "string");
     if (d.pathways) { d.pathwayVersions = d.pathwayVersions || []; d.pathwayAssignments = d.pathwayAssignments || []; }
     if (d.websites) d.kudos = d.kudos || [];
     return d;
@@ -906,6 +907,22 @@
     async createInvite(note) {
       try { const r = await SE.cloud.rpc("create_invite", { p_note: String(note || "").slice(0, 80) }, true); return r && r.ok ? r.code : null; }
       catch (e) { return null; }
+    },
+
+    /* Problem reports: a teacher sends one; site admins (or, in local mode, this browser's teacher) read them. */
+    async reportProblem({ page, body, device }) {
+      if (!CLOUD) { (db.problems = db.problems || []).unshift({ id: SE.uid("prob"), page, body: String(body).slice(0, 2000), device, from: (this.currentUser() || {}).name || "", at: Date.now(), fixed: false }); save(); return { ok: true }; }
+      try { return await SE.cloud.rpc("report_problem", { p_page: page, p_body: String(body).slice(0, 2000), p_device: device }, true); }
+      catch (e) { return { ok: false, error: e.offline ? "offline" : "failed" }; }
+    },
+    seesProblems: () => !CLOUD || admin,
+    async problems() {
+      if (!CLOUD) return (db.problems || []).slice();
+      try { return (await SE.cloud.rpc("problem_list", {}, true)) || []; } catch (e) { return null; }
+    },
+    async problemFixed(id, fixed) {
+      if (!CLOUD) { const p = (db.problems || []).find((x) => x.id === id); if (p) { p.fixed = fixed; save(); } return !!p; }
+      try { const r = await SE.cloud.rpc("problem_fixed", { p_id: id, p_fixed: fixed }, true); return !!(r && r.ok); } catch (e) { return false; }
     },
 
     /* Assigned missions: what a teacher has picked for a class, in the order assigned. */

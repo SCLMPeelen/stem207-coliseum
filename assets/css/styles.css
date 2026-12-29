@@ -2531,7 +2531,7 @@ h1, h2, h3, h4 { letter-spacing: -.015em; }
 .mx-print-sheet { display: none; }
 @media (max-width: 560px) { .mx-row { grid-template-columns: minmax(0, 1fr); } }
 @media print {
-  body.mx-printing > *:not(#app) { display: none !important; }
+  body.mx-printing > *:not(main) { display: none !important; }
   body.mx-printing #app > *:not(.mx-print-sheet) { display: none !important; }
   body.mx-printing .mx-print-sheet { display: block !important; color: #000; font-size: 11pt; }
   .mx-print-sheet h1 { font-size: 20pt; margin: .2rem 0; }
@@ -2683,3 +2683,21 @@ body[data-role="student"] .grownup-link { display: none; }   /* no sign-up links
 .conf-before__opts { display: flex; flex-wrap: wrap; gap: .5rem; }
 .conf-before__done { display: flex; align-items: center; gap: .5rem; margin: 0; }
 .conf-before__done svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2; flex: none; }
+
+/* Problem reports and the class-day guide (views-coliseum.js) */
+.teacher-link[hidden] { display: none; }
+.prob { margin-bottom: .9rem; padding: 1rem 1.1rem; } .prob p { margin: 0 0 .5rem; } .prob__body { white-space: pre-wrap; overflow-wrap: anywhere; } .prob--fixed .prob__body { color: var(--muted); }
+.cday__head { display: none; } .cday__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+.cday__box { padding: 1rem 1.1rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); } .cday__box h2 { margin: 0 0 .5rem; font-size: 1.15rem; }
+.cday__box ul, .cday__box ol { margin: 0; padding-left: 1.2rem; display: grid; gap: .4rem; } .cday__foot { margin-top: 1rem; }
+@media print {
+  @page cday { size: letter portrait; margin: .45in; }
+  body.cday-printing #cday { page: cday; }
+  body.cday-printing > *:not(main), body.cday-printing #app > *:not(#cday) { display: none !important; }
+  body.cday-printing, body.cday-printing #app { background: #fff !important; }
+  body.cday-printing #cday { display: block; margin: 0; padding: 0; max-width: none; color: #000; font-size: 11pt; line-height: 1.28; }
+  body.cday-printing .cday__head { display: block; } .cday-printing .cday__title { margin: 0 0 4pt; font-size: 17pt; font-weight: 800; }
+  body.cday-printing .cday__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6pt 12pt; }
+  body.cday-printing .cday__box { padding: 5pt 7pt; background: #fff; color: #000; border: 1px solid #888; break-inside: avoid; } .cday-printing .cday__box h2 { font-size: 12.5pt; margin: 0 0 3pt; color: #000; }
+  body.cday-printing .cday__box ul, body.cday-printing .cday__box ol { gap: 2pt; padding-left: 13pt; } body.cday-printing .cday__foot { margin: 7pt 0 0; }
+}

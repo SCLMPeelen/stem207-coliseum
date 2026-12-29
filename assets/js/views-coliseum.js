@@ -218,12 +218,95 @@
     });
   }
 
+  /* ───────── Report a problem (teacher pages) ─────────
+     Sends the kind of page and the kind of browser, never which class or student was open. */
+  const PAGES = { "": "Dashboard", plans: "Learning Plans", classes: "Classes", checks: "Checks", student: "A student's page", "class-day": "Class-day guide", problems: "Problem reports" };
+  function pageName() {
+    const [a, b, c] = location.hash.replace(/^#\/?/, "").split("#")[0].split("/");
+    if (a === "teach") return (PAGES[b || ""] || "Teacher page") + (b === "classes" && c ? ": one class" : b === "plans" && c ? ": one plan" : "");
+    if ((a === "activity" || a === "lab") && SE.activityById[b]) return `Activity: ${SE.activityById[b].title}`;
+    if (a === "lab" && /^[\w-]{1,40}$/.test(b || "")) return `Lab: ${b}, level ${parseInt(c, 10) || 1}`;
+    return a ? `Page: ${String(a).slice(0, 30)}` : "Dashboard";
+  }
+  const deviceName = () => { const u = navigator.userAgent; return `${/CrOS/.test(u) ? "Chromebook" : /iPad|iPhone/.test(u) ? "iPad or iPhone" : /Android/.test(u) ? "Android" : /Mac/.test(u) ? "Mac" : /Windows/.test(u) ? "Windows" : "Other"}, ${/Edg\//.test(u) ? "Edge" : /Firefox/.test(u) ? "Firefox" : /Chrome/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "other browser"}, ${window.innerWidth}×${window.innerHeight}`; };
+  SE.reportProblem = function () {
+    const page = pageName(), device = deviceName();
+    SE.modal.open({
+      title: "Report a problem",
+      body: `
+        <form id="rp-form" class="form" novalidate>
+          <div class="form__field"><label for="rp-body">What went wrong?</label>
+            <textarea id="rp-body" class="input" rows="5" maxlength="2000" aria-describedby="rp-help rp-err"></textarea>
+            <p class="field-help" id="rp-help">Say what you pressed and what happened. Leave out students' names.</p></div>
+          <p class="field-help">We also send: <strong>${esc(page)}</strong> · ${esc(device)}</p>
+          <p class="form__error" id="rp-err" role="alert"></p>
+          <div class="modal__actions"><button type="button" class="btn btn--ghost" data-modal-close>Cancel</button><button type="submit" class="btn btn--primary">Send report</button></div>
+        </form>`,
+      onOpen(dlg) {
+        dlg.querySelector("#rp-form").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const text = dlg.querySelector("#rp-body").value.trim(), err = dlg.querySelector("#rp-err"), b = e.target.querySelector("[type=submit]");
+          if (text.length < 3) { err.textContent = "Write a few words about what went wrong."; dlg.querySelector("#rp-body").focus(); return; }
+          b.disabled = true; err.textContent = "";
+          const r = await SE.store.reportProblem({ page, body: text, device });
+          b.disabled = false;
+          if (r && r.ok) { SE.modal.close(); SE.toast("Report sent. Thank you."); }
+          else err.textContent = r && r.error === "slow" ? "That's a lot of reports today. Please talk to STEM Coliseum directly." : "It didn't send. Check the internet and try again. Your words are still here.";
+        });
+      }
+    });
+  };
+  SE.views.teachProblems = async function () {
+    app().innerHTML = `<section class="page-top"><div class="wrap page-top__inner"><div class="backbar">${SE.backLink("#/teach/classes", "Classes")}</div><h1 tabindex="-1">Problem reports</h1><p class="page-top__lede">What teachers have told us isn't working.</p></div></section>
+      <div class="wrap section" id="prob-list"><p role="status">Loading…</p></div>`;
+    const box = document.getElementById("prob-list"), list = SE.store.seesProblems() ? await SE.store.problems() : [];
+    if (!box.isConnected) return;
+    if (!SE.store.seesProblems()) { box.innerHTML = "<p>Only site admins can read these.</p>"; return; }
+    if (!list) { box.innerHTML = "<p>We couldn't load the reports. Check the internet, then refresh.</p>"; return; }
+    box.innerHTML = list.length ? list.map((p) => `<article class="card prob${p.fixed ? " prob--fixed" : ""}"><p class="prob__meta"><strong>${esc(p.page)}</strong> · ${esc(p.from || "A teacher")} · ${longDate(Number(p.at) || Date.now())}${p.fixed ? " · Fixed" : ""}</p>
+      <p class="prob__body">${esc(p.body)}</p><p class="field-help">${esc(p.device)}</p><button type="button" class="btn btn--ghost btn--small" data-prob="${esc(p.id)}" data-fixed="${p.fixed ? "" : "1"}">${p.fixed ? "Open again" : "Mark as fixed"}</button></article>`).join("") : "<p>No reports. Everything's quiet.</p>";
+    box.addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-prob]"); if (!b) return;
+      b.disabled = true;
+      if (await SE.store.problemFixed(b.dataset.prob, !!b.dataset.fixed)) SE.views.teachProblems(); else { b.disabled = false; SE.toast("That didn't save. Try again."); }
+    });
+  };
+
+  /* ───────── Class-day guide (one printed page) ───────── */
+  SE.views.classDay = function () {
+    const site = location.href.split("#")[0].replace(/^https?:\/\//, "").replace(/\/$/, "");
+    const col = (title, items, tag = "ul") => `<section class="cday__box"><h2>${title}</h2><${tag}>${items.map((x) => `<li>${x}</li>`).join("")}</${tag}></section>`;
+    app().innerHTML = `
+      <section class="page-top"><div class="wrap page-top__inner"><div class="backbar">${SE.backLink("#/teach/classes", "Classes")}</div>
+        <h1 tabindex="-1">Class-day guide</h1><p class="page-top__lede">One page to keep beside you. Print it before class.</p>
+        <p><button type="button" class="btn btn--primary" id="cday-print">${icon("print")}Print this page</button></p></div></section>
+      <article class="wrap section cday" id="cday">
+        <header class="cday__head"><p class="cday__title">STEM 207 class-day guide</p><p>Class: ______________________ &nbsp; Class code: ______________ &nbsp; Date: ____________</p></header>
+        <div class="cday__grid">
+          ${col("The day before", ["Do today's activity yourself, start to finish, on a class computer.", "Print the login cards: <strong>Classes</strong>, open your class. For a one-day class, use <strong>Start a workshop</strong>.", "Assign the activity to the class.", "Print one paper backup (see “The internet is down”).", "Charge the computers. Gather the supplies on the activity's list."])}
+          ${col("Start class", [`Open <strong>${esc(site)}</strong> on every computer.`, "Give each student one login card. If you need to, write who has which card on paper, not on the site.", "Students choose <strong>I'm a student</strong>, type the class code, and pick their name.", "They tap their 3 pictures <strong>in the order on the card</strong>.", "They press <strong>Start</strong> and answer “How sure are you?”"], "ol")}
+          ${col("A student can't sign in", ["<strong>Code doesn't work:</strong> check it against the class page. Letters and numbers are easy to mix up.", "<strong>Pictures don't work:</strong> the order matters. After 5 wrong tries, that name waits 10 minutes.", "<strong>Locked, or lost the card:</strong> open the student's page and choose <strong>New pictures</strong>. That unlocks them right away.", "<strong>Name isn't there:</strong> add the student on the class page, then have them type the code again.", "<strong>Everyone is stuck:</strong> wait 10 minutes. Too many wrong codes from one place pauses all of them. Start on paper."])}
+          ${col("The internet is down", ["<strong>Keep going.</strong> A student who is already in can finish the activity that's open.", "Don't refresh and don't sign out. Answers wait on that computer and send when the internet is back.", "Links to other websites won't open. Use your paper backup or a no-device activity.", "Before you shut down, reconnect each computer and open the site once so waiting answers can send."])}
+          ${col("During class", ["Walk around. Ask “What did you try?” before you help.", "<strong>I need help</strong> on a student's screen shows up on your Dashboard.", "If a page looks wrong, refresh it once. Saved work is still there.", "Shop tools, glue guns, batteries and soldering irons: safety glasses on, an adult right there, long hair tied back."])}
+          ${col("End of class", ["Students send their answers and press <strong>Sign out</strong>.", "Collect the login cards.", "Open <strong>Checks</strong> and answer what's waiting.", "For a workshop, choose <strong>Download report</strong> before its delete date.", "Something broke? <strong>Report a problem</strong> is at the bottom of every teacher page."])}
+        </div>
+        <p class="cday__foot">Emergency: call 911 first, then STEM Coliseum staff: ______________________ &nbsp; Site help: ______________________</p>
+      </article>`;
+    document.getElementById("cday-print").addEventListener("click", () => {
+      document.body.classList.add("cday-printing");
+      const done = () => { document.body.classList.remove("cday-printing"); window.removeEventListener("afterprint", done); };
+      window.addEventListener("afterprint", done); window.print();
+    });
+  };
+
   /* The row of buttons on the Classes page. */
   SE.classesTools = () => `
     <div class="dash-actions">
       <button type="button" class="btn btn--primary" data-start-workshop>${icon("rocket")}Start a workshop</button>
       <button type="button" class="btn btn--ghost" data-report="">${icon("clipboard")}Download report (no names)</button>
       ${SE.store.isAdmin() ? `<button type="button" class="btn btn--ghost" data-invite>${icon("key")}Invite a teacher</button>` : ""}
+      <a class="btn btn--ghost" href="#/teach/class-day">${icon("clipboard")}Class-day guide</a>
+      ${SE.store.seesProblems() ? `<a class="btn btn--ghost" href="#/teach/problems">Problem reports</a>` : ""}
     </div>`;
   /* The end-date banner on a workshop class. */
   SE.workshopBanner = (c) => {

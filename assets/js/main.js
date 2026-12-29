@@ -8,6 +8,7 @@
 
   /* ───────── Header ───────── */
   function renderNav(user, navKey) {
+    document.querySelectorAll(".teacher-link").forEach((x) => { x.hidden = !(user && user.role === "educator"); });
     const nav = document.getElementById("site-nav");
     const link = (href, key, label) => `<a href="${href}" ${navKey === key ? 'aria-current="page"' : ""}>${label}</a>`;
     let html = "";
@@ -131,9 +132,11 @@
       else if (b === "checks") SE.views.teachChecks(user);
       else if (b === "classes") (c ? SE.views.teachClassPage(user, c) : SE.views.teachClasses(user));
       else if (b === "plans") SE.views.teachPlans(user, parts.slice(2));
+      else if (b === "class-day") { SE.views.classDay(); navKey = "classes"; }
+      else if (b === "problems") { SE.views.teachProblems(); navKey = "classes"; }
       else SE.views.notFound();
       const cls = b === "classes" && c && SE.store.classById(c), stu = b === "student" && c && SE.store.studentById && SE.store.studentById(c);
-      title = `${cls ? cls.name : stu ? stu.displayName : { plans: "Learning Plans", classes: "Classes", checks: "Checks", student: "Student" }[b] || "Dashboard"} · STEM 207`;
+      title = `${cls ? cls.name : stu ? stu.displayName : { plans: "Learning Plans", classes: "Classes", checks: "Checks", student: "Student", "class-day": "Class-day guide", problems: "Problem reports" }[b] || "Dashboard"} · STEM 207`;
     }
     else if (!a && user.role === "student") { SE.views.today(user); navKey = "dashboard"; title = "Home · STEM 207"; }
     else if (a === "plans") {
@@ -226,6 +229,7 @@
     if (say) SE.store.ready.then(() => setTimeout(() => SE.toast(say), 300));
   })();
   SE.paintBrand();
+  document.getElementById("report-open").addEventListener("click", () => SE.reportProblem());
   window.addEventListener("hashchange", () => route(false));
   window.addEventListener("resize", setScrollPad);
   SE.store.ready.catch((e) => { console.error("STEM 207: start-up problem", e); SE.store.loadError = e; }).then(() => {

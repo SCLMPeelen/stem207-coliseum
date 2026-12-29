@@ -32,6 +32,17 @@ async def local(b):
     await go(pg, L + "#/signin/educator"); ok("local mode: no forgot-password link", await pg.locator('a[href="#/forgot"]').count() == 0)
 
     await educator(pg); await go(pg, L + "#/teach/classes")
+    # Report a problem and the class-day guide
+    ok("teachers get the report button and the guide link", await pg.locator("#report-open").is_visible() and await pg.locator(".site-footer a[href='#/teach/class-day']").is_visible())
+    await pg.click("#report-open"); await pg.click("#rp-form [type=submit]"); ok("an empty report isn't sent", bool((await pg.inner_text("#rp-err")).strip()))
+    await pg.fill("#rp-body", "<img src=x onerror=boom()> The Start button is stuck"); await pg.click("#rp-form [type=submit]"); await pg.wait_for_timeout(300)
+    await go(pg, L + "#/teach/problems"); t = await pg.inner_text("#prob-list")
+    ok("the report is listed as plain text", "<img src=x" in t and await pg.locator("#prob-list img").count() == 0)
+    await pg.click("[data-prob]"); await pg.wait_for_timeout(250); ok("and can be marked fixed", "Fixed" in await pg.inner_text("#prob-list"))
+    await go(pg, L + "#/teach/class-day"); await pg.evaluate("document.body.classList.add('cday-printing')"); await pg.emulate_media(media="print")
+    ok("the class-day guide prints, and nothing else does", await pg.evaluate("document.getElementById('cday').offsetHeight > 300 && !document.querySelector('.site-footer').offsetHeight"))
+    pdf = await pg.pdf(prefer_css_page_size=True); ok("on one page", len(re.findall(rb"/Type\s*/Page\b(?!s)", pdf)) == 1)
+    await pg.emulate_media(media="screen"); await pg.evaluate("document.body.classList.remove('cday-printing')"); await go(pg, L + "#/teach/classes")
     await pg.click("[data-start-workshop]"); await pg.wait_for_timeout(200)
     await pg.click("#ws-form [type=submit]"); ok("a workshop needs a name", "name" in await pg.inner_text("#ws-err"))
     await pg.fill("#ws-name", "Intro to Coding"); await pg.fill("#ws-count", "31"); await pg.click("#ws-form [type=submit]")
@@ -135,6 +146,12 @@ async def cloud(b):
     ok("a teacher can't make themself an admin", await p2.evaluate("SE.cloud.rest('POST', '/site_admins', { user_id: SE.store.currentUser().id }).then(() => 'in', () => 'refused')") == "refused")
     ok("no one can read the invites or the admin list", await p2.evaluate("Promise.all(['educator_invites', 'site_admins', 'code_guesses'].map((t) => SE.cloud.rest('GET', '/' + t + '?select=*').then((r) => r.length ? 'read' : 'empty', () => 'refused')))") == ["refused"] * 3)
     ok("make_first_invite and purge_old_data can't be called from the site", all(rpc(f, a).get("http") for f, a in [("make_first_invite", {"p_note": "x"}), ("new_invite", {"p_note": "x", "p_admin": True}), ("purge_old_data", {})]))
+
+    # Problem reports: a teacher sends, only an admin reads
+    ok("a teacher's report is saved with no class or student", await p2.evaluate("SE.store.reportProblem({ page: 'A class page', body: 'The list is empty', device: 'Chrome' }).then((r) => r.ok)") and "A class page" == sql("select page from problem_reports order by created_at desc limit 1"))
+    ok("a teacher can't read or close reports", await p2.evaluate("SE.cloud.rpc('problem_list', {}, true)") is None and await p2.evaluate("SE.cloud.rest('GET', '/problem_reports?select=*').then((r) => r.length ? 'read' : 'empty', () => 'refused')") == "refused")
+    ok("the admin sees it", "The list is empty" in json.dumps(await pg.evaluate("SE.store.problems()")))
+    ok("no one signed out can report", bool(rpc("report_problem", {"p_page": "x", "p_body": "hello there"}).get("http")))
 
     # Workshop in the cloud
     await pg.click("[data-modal-close]"); await pg.click("[data-start-workshop]"); await pg.fill("#ws-name", "Cloud workshop"); await pg.fill("#ws-count", "3"); await pg.select_option("#ws-grade", "9-12"); await pg.click("#ws-form [type=submit]"); await pg.wait_for_timeout(1500)
